@@ -28,6 +28,7 @@ import {
   useMap,
 } from 'react-leaflet'
 import { Icon } from '../../components/Icon.tsx'
+import { CITY_HIGHLIGHT, cityAt, useCityBoundaries } from './cityMap.ts'
 import { useCopy } from '../../i18n/copy.ts'
 import { readItem, writeItem } from '../../lib/storage.ts'
 import { cx } from '../../lib/style.ts'
@@ -275,6 +276,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
             onCopied={(message) => setStatus({ message })}
           />
         )}
+        <CityHighlight center={points.find((center) => center.id === props.selectedId) ?? null} />
         <ReferenceDot reference={props.reference} onMove={props.onMoveReference} />
         {props.demandAreas && (
           <DemandAreas
@@ -706,6 +708,33 @@ function WheelZoomOnFocus() {
     }
   }, [map])
   return null
+}
+
+/** The selected center's city or municipality, outlined with a soft fill under the pins. */
+function CityHighlight({ center }: { center: Center | null }) {
+  const cities = useCityBoundaries(center !== null)
+  const city = useMemo(
+    () =>
+      center && center.latitude !== null && center.longitude !== null
+        ? cityAt({ latitude: center.latitude, longitude: center.longitude }, cities.data)
+        : null,
+    [center, cities.data],
+  )
+  if (!city) return null
+  return (
+    <GeoJSON
+      key={city.properties.psgc}
+      data={city}
+      interactive={false}
+      style={{
+        color: CITY_HIGHLIGHT.color,
+        weight: CITY_HIGHLIGHT.lineWidth,
+        opacity: CITY_HIGHLIGHT.lineOpacity,
+        fillColor: CITY_HIGHLIGHT.color,
+        fillOpacity: CITY_HIGHLIGHT.fillOpacity,
+      }}
+    />
+  )
 }
 
 /** The centers' pins, clustered, each with its popup. The selected one is larger and opens its popup. */

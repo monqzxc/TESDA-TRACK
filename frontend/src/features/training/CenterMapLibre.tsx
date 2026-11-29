@@ -88,6 +88,7 @@ import {
 import { ROUTE_END, addMarkerImage, renderedTargets, type HitTarget } from './maplibre/markers.ts'
 import { chosenMode, routeCorners, routeFeatures, routeLabels } from './maplibre/routing.ts'
 import { partialPath, useRouteDraw } from './routeDraw.ts'
+import { cityAt, useCityBoundaries } from './cityMap.ts'
 import {
   BASEMAP_SOURCE,
   BUILDING_3D,
@@ -296,6 +297,16 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
   )
   const heatData = useMemo(() => heatPoints(placeRegion ? points : []), [placeRegion, points])
   const byId = useMemo(() => new Map(points.map((center) => [center.id, center])), [points])
+  // The selected center's city, outlined once the city outlines (fetched on the first selection) arrive.
+  const cities = useCityBoundaries(Boolean(selectedId))
+  const cityData = useMemo((): NonNullable<OverlayData['city']> => {
+    const center = selectedId ? byId.get(selectedId) : undefined
+    const city =
+      center && center.latitude !== null && center.longitude !== null
+        ? cityAt({ latitude: center.latitude, longitude: center.longitude }, cities.data)
+        : null
+    return { type: 'FeatureCollection', features: city ? [city] : [] }
+  }, [selectedId, byId, cities.data])
   const radius = reference && radiusKm && radiusKm > 0 ? radiusKm : null
   const hasRoute = route !== null
   const [toLat, toLng, routeKind] = route
@@ -723,6 +734,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       demand: heatmapData,
       place: placeData,
       heat: heatData,
+      city: cityData,
     }
     const map = mapRef.current
     if (!ready || !map) return
@@ -737,6 +749,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     update(SOURCES.demand, heatmapData)
     update(SOURCES.place, placeData)
     update(SOURCES.heat, heatData)
+    update(SOURCES.city, cityData)
     // The route layers, and with them the router's credit, show only while there's a route.
     const visibility = routesData.features.length ? 'visible' : 'none'
     for (const layer of ROUTE_LAYERS) {
@@ -754,6 +767,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     heatmapData,
     placeData,
     heatData,
+    cityData,
   ])
 
   // The map stays on the Philippines: it can't be zoomed out past the view that shows the whole country in the part
