@@ -423,7 +423,7 @@ export function useExplore(
 
   const today = philippineDay(new Date())
   // The learner's area (Card 3): from their location or typed place, else where their Skill Passport says they live.
-  const locatedRegion = nearestRegion(reference, regions.data ?? [])?.code ?? null
+  const locatedRegion = nearestRegion(reference, regions.data ?? [], everything ?? [])?.code ?? null
   const profileRegion = passport.data?.region_code ?? null
   const automaticRegion = locatedRegion ?? profileRegion
   // Measured from the Skill Passport's home area (US-0004), the area still comes from the profile.
@@ -472,7 +472,7 @@ export function useExplore(
   )
   // Where the shared location is (the "Around you" card): its nearest region, and the province of the nearest center
   // that names one. The browser gives a point, not a province; NCR's centers count as one province, Metro Manila.
-  const liveRegion = location ? nearestRegion(location, regions.data ?? []) : null
+  const liveRegion = location ? nearestRegion(location, regions.data ?? [], everything ?? []) : null
   const liveProvince = useMemo(() => {
     if (!location) return null
     const nearest = allCenters.find(

@@ -362,6 +362,20 @@ describe('nearestRegion', () => {
     expect(nearestRegion({ latitude: 10.5, longitude: 124 }, regions)?.code).toBe('VII')
     expect(nearestRegion(null, regions)).toBeNull()
   })
+
+  it("is the nearest center's region, so a border town isn't given its neighbour's (Carranglan)", () => {
+    const luzon = [
+      { code: 'CAR', latitude: 16.4, longitude: 120.6 },
+      { code: 'III', latitude: 15.0, longitude: 120.7 },
+    ] as unknown as Parameters<typeof nearestRegion>[1]
+    const centers = [
+      { regionCode: 'III', latitude: 15.75, longitude: 120.95 },
+      { regionCode: 'CAR', latitude: 16.4, longitude: 120.6 },
+    ] as unknown as Parameters<typeof nearestRegion>[2]
+    const carranglan = { latitude: 15.96, longitude: 120.98 }
+    expect(nearestRegion(carranglan, luzon)?.code).toBe('CAR')
+    expect(nearestRegion(carranglan, luzon, centers)?.code).toBe('III')
+  })
 })
 
 describe('hasScholarship', () => {

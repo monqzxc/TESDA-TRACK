@@ -973,7 +973,7 @@ export default function ExplorePage() {
             composer={
               <SearchBox
                 variant="chat"
-                regionCode={nearestRegion(reference, explore.regions)?.code ?? null}
+                regionCode={nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null}
                 inputRef={input}
                 autoRun={runSearch}
                 menuOpen={menuOpen}
@@ -1008,7 +1008,7 @@ export default function ExplorePage() {
         >
           <div ref={headerRef} className="min-w-0 shrink-0">
             <SearchBox
-              regionCode={nearestRegion(reference, explore.regions)?.code ?? null}
+              regionCode={nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null}
               inputRef={input}
               autoRun={runSearch}
               menuOpen={menuOpen}
