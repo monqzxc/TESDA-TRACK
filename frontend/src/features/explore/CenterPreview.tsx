@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   Button,
   Dialog,
@@ -15,7 +16,7 @@ import { cx } from '../../lib/style.ts'
 import { button } from '../../styles/buttons.ts'
 import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestionFeedback.tsx'
 import type { ClientConfig } from '../training/api.ts'
-import { googleMapsDirections, RoutePanel } from '../training/CenterDetail.tsx'
+import { RoutePanel } from '../training/CenterDetail.tsx'
 import { placeLabel, type Center, type Point } from '../training/centers.ts'
 import { ScholarshipSummary } from '../training/ScholarshipSummary.tsx'
 import { TripMeta, useCenterDetails } from './Panels.tsx'
@@ -91,7 +92,6 @@ export function CenterPreview({
   config,
   onClose,
   onRoute,
-  onHideRoute,
   className,
 }: {
   center: Center
@@ -104,7 +104,6 @@ export function CenterPreview({
   config: ClientConfig | undefined
   onClose: () => void
   onRoute: () => void
-  onHideRoute: () => void
   className?: string
 }) {
   const en = useCopy()
@@ -116,7 +115,16 @@ export function CenterPreview({
     codes,
   )
   const routed = Boolean(routeFrom && point && config?.routing_enabled)
-  const directions = cx(button({ variant: 'primary', height: 38, text: 13 }), 'w-full')
+  const canShowRoute = Boolean(point && canRoute && config?.routing_enabled)
+  // Instead of a Get directions button, the travel times show as soon as the preview opens: once per center, so a
+  // route hidden elsewhere (the map's Hide route) stays hidden.
+  const autoRouted = useRef<string | null>(null)
+  useEffect(() => {
+    if (!canShowRoute || autoRouted.current === center.id) return
+    autoRouted.current = center.id
+    if (!routed) onRoute()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canShowRoute, center.id])
   const scholarshipPrograms = center.programs.filter(
     (program) =>
       program.scholarship_open &&
@@ -223,6 +231,7 @@ export function CenterPreview({
               <Icon name="route" />
               {copy.travel}
             </h3>
+            {/* The travel time by car, bike or on foot, loaded as the preview opens (its route is drawn on the map). */}
             {routed && routeFrom && point ? (
               <div className="rounded-12 bg-panel p-2.5 text-12">
                 <RoutePanel from={routeFrom} to={point} explainEstimate />
@@ -231,39 +240,6 @@ export function CenterPreview({
               <p className="m-0 text-12 leading-[1.5] text-muted">{en.explore.notes.times}</p>
             ) : (
               <p className="m-0 text-12 leading-[1.5] text-muted">{copy.noTravel}</p>
-            )}
-            {/* Get directions draws the route on the map, animated out to the center, and hides it again. Without the
-                learner's location it hands off to Google Maps in a new tab (US-0001 AC3). */}
-            {point && canRoute && config?.routing_enabled ? (
-              <>
-                <Button className={directions} onPress={routed ? onHideRoute : onRoute}>
-                  <Icon name={routed ? 'close' : 'directions'} />
-                  {routed ? card.hideRoute : card.directions}
-                </Button>
-                <a
-                  className={cx(button({ variant: 'tertiary', text: 13 }), 'self-start')}
-                  href={googleMapsDirections(point)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={en.training.center.googleMapsHelp}
-                >
-                  <Icon name="external" />
-                  {en.training.center.googleMaps}
-                </a>
-              </>
-            ) : (
-              point && (
-                <a
-                  className={directions}
-                  href={googleMapsDirections(point)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={en.training.center.googleMapsHelp}
-                >
-                  <Icon name="directions" />
-                  {card.directions}
-                </a>
-              )
             )}
           </section>
         </TabPanel>

@@ -680,7 +680,6 @@ export default function ExplorePage() {
             config={config}
             onClose={back}
             onRoute={() => store().showRoute(panelCenter.id)}
-            onHideRoute={() => store().showRoute(null)}
           />
         ) : panelCenter ? (
           <CenterCard
@@ -1148,7 +1147,6 @@ export default function ExplorePage() {
           config={config}
           onClose={back}
           onRoute={() => store().showRoute(selected.id)}
-          onHideRoute={() => store().showRoute(null)}
           className="intro-piece absolute top-3 bottom-3 left-[384px] z-[1000] w-[380px] shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)] [--intro-order:2] motion-safe:animate-enter-forward"
         />
       )}
