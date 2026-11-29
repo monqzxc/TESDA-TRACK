@@ -1,5 +1,6 @@
 /** Filipino interface copy. Product names and official qualification names stay unchanged. */
 export const tl: Record<string, string> = {
+  'Scholarship closes {0}': 'Magsasara ang scholarship sa {0}',
   'Your skills. Your next chapter.': 'Ang iyong kakayahan. Ang susunod mong kabanata.',
   'TESDA Track home': 'Home ng TESDA Track',
   'Skip to content': 'Lumaktaw sa nilalaman',
@@ -2246,4 +2247,16 @@ export const tl: Record<string, string> = {
     'Isang pilot ng TESDA. Mungkahi lamang ang mga tugma: kumpirmahin sa sentro.',
   'Your next TESDA step, on a map near you.':
     'Ang susunod mong hakbang sa TESDA, sa mapa, malapit sa iyo.',
+  'Share your location or type a city to see your best place to train and get assessed.':
+    'Ibahagi ang lokasyon mo o mag-type ng lungsod para makita ang pinakamainam na lugar para magsanay at magpatasa.',
+  'Show {0} more centers': 'Ipakita ang {0} pang sentro',
+  'Show {0} more center': 'Ipakita ang {0} pang sentro',
+  'Show fewer centers': 'Ipakita ang mas kaunting sentro',
+  'Centers for {0}, nearest first': 'Mga sentro para sa {0}, pinakamalapit muna',
+  'Near you ({0}): Demand not available': 'Malapit sa iyo ({0}): Hindi available ang demand',
+  'No job records here yet: missing data, not low demand. These places have records:':
+    'Wala pang tala ng trabaho rito: kulang na datos, hindi mababang demand. May tala ang mga lugar na ito:',
+  'No job records here yet: missing data, not low demand.':
+    'Wala pang tala ng trabaho rito: kulang na datos, hindi mababang demand.',
+  'Few openings for {0} here.': 'Kaunti ang bakante para sa {0} dito.',
 }

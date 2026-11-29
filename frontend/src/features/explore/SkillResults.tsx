@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, ToggleButton } from 'react-aria-components'
 import { Icon, type IconName } from '../../components/Icon.tsx'
 import { ModalDialog } from '../../components/ModalDialog.tsx'
@@ -9,7 +9,10 @@ import type { Match } from '../finder/api.ts'
 import type { CenterKind } from '../training/address.ts'
 import { friendlyDay, type Center } from '../training/centers.ts'
 import type { View } from './ExplorePage.tsx'
-import { offers, roundKm, strength } from './explore.ts'
+import { travelTime } from '../training/format.ts'
+import { countedCenters, estimateMinutes, offers, roundKm, strength } from './explore.ts'
+import { NoCenterSuggestion } from './NoCenterSuggestion.tsx'
+import { ProvinceJobs } from './ProvinceJobs.tsx'
 import { readable } from './jobDisplay.ts'
 import type { AreaOutlook, Outlook } from './outlookApi.ts'
 import type { Explore } from './useExplore.ts'
@@ -22,6 +25,9 @@ import type { Explore } from './useExplore.ts'
 
 /** At most this many qualifications per section, and this many places hiring. */
 const PER_SECTION = 3
+// A qualification's list shows its nearest few, and opens to this many.
+const SHOWN_CENTERS = 3
+const MAX_RANKED = 20
 const PLACES = 4
 const MAX_SKILLS = 6
 /** Skills shown before "+N more": the search's own words come first, so these are the ones the learner typed. */
@@ -81,18 +87,40 @@ const samePlace = (a: Center, b: Center) => {
 interface Row {
   match: Match
   center: Center | null
+  /** Every center of the kind listing it, nearest first: within the learner's range when there is a place. */
+  ranked?: Center[]
+  /** The nearest available options are all beyond this selected range. */
+  outsideRange?: number
 }
 
-/** Each qualification with its nearest center of the kind, strongest first; those without one are left out. */
-function rowsFor(kind: CenterKind, matches: readonly Match[], centers: readonly Center[]): Row[] {
+/**
+ * Each qualification with its centers of the kind, nearest first (QA-2026-11-28-NEW2, US-0011 AC1): within the range
+ * when there is a place, or all of them while none is in range. Strongest first; those without one are left out.
+ */
+function rowsFor(
+  kind: CenterKind,
+  matches: readonly Match[],
+  centers: readonly Center[],
+  rangeKm = Infinity,
+  hasPlace = false,
+): Row[] {
   return matches
-    .map((match) => ({
-      match,
-      center:
-        centers
-          .filter((center) => center.kind === kind && offers(center, match.qualification.code))
-          .sort(nearestFirst)[0] ?? null,
-    }))
+    .map((match) => {
+      const listed = centers
+        .filter((center) => center.kind === kind && offers(center, match.qualification.code))
+        .sort(nearestFirst)
+      const near = countedCenters(listed, hasPlace, rangeKm)
+      const ranked = (near.length ? near : listed).slice(0, MAX_RANKED)
+      return {
+        match,
+        center: ranked[0] ?? null,
+        ranked,
+        outsideRange:
+          hasPlace && Number.isFinite(rangeKm) && !near.length && listed.length
+            ? rangeKm
+            : undefined,
+      }
+    })
     .filter((row) => row.center !== null)
     .slice(0, PER_SECTION)
 }
@@ -275,11 +303,81 @@ const strengthOnCard = {
   weak: 'bg-surface text-muted',
 } as const
 
+/** One center in a qualification's list: its name, then distance, travel time and town (US-0011 AC2). */
+function CenterEntry({
+  center,
+  code,
+  tone,
+  rank,
+  boxed,
+  highlighted,
+  onSelect,
+}: {
+  center: Center
+  code: string
+  tone: 'training' | 'assessment' | 'both'
+  /** Its place in the ranked list, from 1; none for a single pick. */
+  rank?: number
+  boxed: string
+  highlighted: boolean
+  onSelect: (id: string, code: string) => void
+}) {
+  const copy = useCopy().explore.skillList
+  const ref = useRef<HTMLButtonElement>(null)
+  // Back from the pin picked on the map, its entry is marked and brought into view (US-0014 AC2).
+  useEffect(() => {
+    if (highlighted) ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [highlighted])
+  const town = center.city ?? center.province ?? center.region
+  const km = center.distanceKm == null ? null : roundKm(center.distanceKm)
+  const minutes = estimateMinutes(center.distanceKm)
+  const trip = [
+    km === null ? null : `${km} km`,
+    minutes === null ? null : copy.about(travelTime(minutes)),
+    town || null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <Button
+      ref={ref}
+      onPress={() => onSelect(center.id, code)}
+      aria-current={highlighted || undefined}
+      className={cx(
+        'flex w-full cursor-pointer items-start gap-2 rounded-8 border-0 px-2 py-1.5 text-left',
+        boxed,
+        highlighted && 'ring-2 ring-navy ring-inset',
+        'transition-colors duration-150 data-hovered:bg-soft',
+        'data-focus-visible:outline-3 data-focus-visible:outline-focus',
+      )}
+    >
+      {rank === undefined ? (
+        <Icon name="pin" size="0.9rem" className={cx('mt-0.5 flex-none', sectionTone[tone].ink)} />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cx(
+            'mt-px grid size-4.5 flex-none place-items-center rounded-full text-[0.625rem] font-bold tabular-nums',
+            rank === 1 ? 'bg-navy text-surface' : 'bg-chip text-muted',
+          )}
+        >
+          {rank}
+        </span>
+      )}
+      <span className="min-w-0">
+        <span className="block text-12 leading-[1.35] font-semibold text-navy">{center.name}</span>
+        {trip && <span className="block text-11 text-muted">{trip}</span>}
+      </span>
+    </Button>
+  )
+}
+
 function QualificationRow({
   row,
   tone,
   first,
   pick,
+  highlightId = null,
   onSelect,
 }: {
   row: Row
@@ -287,14 +385,21 @@ function QualificationRow({
   first: boolean
   /** In Best for you: what the pick is, over the card, and the whole card in its kind's color. */
   pick?: string
+  /** The center last opened from the list or the map: its entry is marked. */
+  highlightId?: string | null
   onSelect: (id: string, code: string) => void
 }) {
-  const copy = useCopy().explore.skillList
+  const en = useCopy()
+  const copy = en.explore.skillList
   const { match, center } = row
   const level = strength(match)
   const code = match.qualification.code
-  const town = center ? (center.city ?? center.province ?? center.region) : null
-  const km = center?.distanceKm == null ? null : roundKm(center.distanceKm)
+  // In a section (not a pick), the qualification's centers as a ranked list, nearest first (US-0011 AC1).
+  const ranked = !pick && row.ranked && row.ranked.length > 1 ? row.ranked : null
+  const highlightAt = ranked ? ranked.findIndex((item) => item.id === highlightId) : -1
+  const [open, setOpen] = useState(false)
+  const expanded = open || highlightAt >= SHOWN_CENTERS
+  const shown = ranked ? (expanded ? ranked : ranked.slice(0, SHOWN_CENTERS)) : []
   return (
     <li
       className={cx(
@@ -302,7 +407,16 @@ function QualificationRow({
         pick ? [pickCard, sectionTone[tone].card].join(' ') : 'border-border bg-surface',
       )}
     >
-      {pick && <PickLabel tone={tone} label={pick} />}
+      {pick && (
+        <PickLabel
+          tone={tone}
+          label={
+            row.outsideRange === undefined
+              ? pick
+              : en.explore.ranked.reasons.outside(row.outsideRange)
+          }
+        />
+      )}
       <div className="flex items-start justify-between gap-2">
         <p className="m-0 min-w-0 text-13 leading-[1.35] font-bold text-navy">
           {match.qualification.name}
@@ -320,30 +434,55 @@ function QualificationRow({
       {match.reason && (
         <p className="m-0 mt-0.5 text-12 leading-[1.4] text-muted">{match.reason}</p>
       )}
-      {center ? (
-        <Button
-          onPress={() => onSelect(center.id, code)}
-          className={cx(
-            'mt-2 flex w-full cursor-pointer items-start gap-2 rounded-8 border-0 px-2 py-1.5 text-left',
-            pick ? 'bg-surface' : first ? sectionTone[tone].box : 'bg-transparent',
-            'transition-colors duration-150 data-hovered:bg-soft',
-            'data-focus-visible:outline-3 data-focus-visible:outline-focus',
-          )}
+      {row.outsideRange !== undefined && center?.distanceKm != null && (
+        <p
+          role="status"
+          className="m-0 mt-2 rounded-8 bg-warn-bg p-2 text-12 leading-[1.45] text-ink"
         >
-          <Icon
-            name="pin"
-            size="0.9rem"
-            className={cx('mt-0.5 flex-none', sectionTone[tone].ink)}
+          {en.explore.results.noneNear(row.outsideRange, roundKm(center.distanceKm))}
+        </p>
+      )}
+      {ranked ? (
+        <>
+          <ol
+            aria-label={copy.rankedLabel(match.qualification.name)}
+            className="m-0 mt-2 flex list-none flex-col gap-0.5 p-0"
+          >
+            {shown.map((item, index) => (
+              <li key={item.id}>
+                <CenterEntry
+                  center={item}
+                  code={code}
+                  tone={tone}
+                  rank={index + 1}
+                  boxed={index === 0 && first ? sectionTone[tone].box : 'bg-transparent'}
+                  highlighted={item.id === highlightId}
+                  onSelect={onSelect}
+                />
+              </li>
+            ))}
+          </ol>
+          {ranked.length > SHOWN_CENTERS && highlightAt < SHOWN_CENTERS && (
+            <Button
+              onPress={() => setOpen(!open)}
+              aria-expanded={open}
+              className="mt-1 cursor-pointer rounded-8 border-0 bg-transparent px-2 py-1 text-12 font-semibold text-blue data-focus-visible:outline-3 data-focus-visible:outline-focus data-hovered:underline"
+            >
+              {open ? copy.fewerCenters : copy.moreCenters(ranked.length - SHOWN_CENTERS)}
+            </Button>
+          )}
+        </>
+      ) : center ? (
+        <div className="mt-2">
+          <CenterEntry
+            center={center}
+            code={code}
+            tone={tone}
+            boxed={pick ? 'bg-surface' : first ? sectionTone[tone].box : 'bg-transparent'}
+            highlighted={!pick && center.id === highlightId}
+            onSelect={onSelect}
           />
-          <span className="min-w-0">
-            <span className="block text-12 leading-[1.35] font-semibold text-navy">
-              {center.name}
-            </span>
-            {(km !== null || town) && (
-              <span className="block text-11 text-muted">{copy.trip(km, town)}</span>
-            )}
-          </span>
-        </Button>
+        </div>
       ) : (
         <p className="m-0 mt-1.5 text-12 text-muted">{copy.none}</p>
       )}
@@ -354,10 +493,15 @@ function QualificationRow({
 function CenterSection({
   tone,
   rows,
+  nowhere,
+  highlightId,
   onSelect,
 }: {
   tone: 'training' | 'assessment' | 'both'
   rows: Row[]
+  highlightId?: string | null
+  /** No center of either kind lists the top match: the section suggests how to widen the search. */
+  nowhere?: Match
   onSelect: (id: string, code: string) => void
 }) {
   const all = useCopy().explore.skillList
@@ -367,7 +511,12 @@ function CenterSection({
   return (
     <section className="flex flex-col gap-2">
       <SectionHead tone={tone} heading={copy.heading} note={copy.note} />
-      {!rows.length && <p className="m-0 text-12 text-muted">{all.none}</p>}
+      {!rows.length &&
+        (nowhere ? (
+          <NoCenterSuggestion match={nowhere} />
+        ) : (
+          <p className="m-0 text-12 text-muted">{all.none}</p>
+        ))}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {rows.map((row, index) => (
           <QualificationRow
@@ -375,6 +524,7 @@ function CenterSection({
             row={row}
             tone={tone}
             first={index === 0}
+            highlightId={highlightId}
             onSelect={onSelect}
           />
         ))}
@@ -540,6 +690,8 @@ function WorkSection({
   const signedIn = explore.passportStatus === 'loaded'
   const { data, home, regions, places, homeArea, name, weak } = demandPicture(explore)
   const homeName = home ? (homeArea?.name ?? home.name) : null
+  // No records where the learner is: "Demand not available", never a level (QA-2026-11-28 retest of QA-2026-11-23-W).
+  const noData = Boolean(home && (home.level === 'none' || !home.posting_count))
 
   return (
     <section className="flex flex-col gap-2">
@@ -564,16 +716,30 @@ function WorkSection({
             <div
               className={cx(
                 'flex items-start gap-2 rounded-12 px-3 py-2.5',
-                weak ? 'bg-warn-bg text-warn-ink' : 'bg-good-bg text-good-ink',
+                noData
+                  ? 'bg-panel text-ink'
+                  : weak
+                    ? 'bg-warn-bg text-warn-ink'
+                    : 'bg-good-bg text-good-ink',
               )}
             >
               <Icon name="info" size="0.95rem" className="mt-0.5 flex-none" />
               <div className="min-w-0">
                 <p className="m-0 text-12 leading-[1.4] font-bold">
-                  {weak ? copy.low(homeName) : copy.good(homeName, copy.levelWord[home.level])}
+                  {noData
+                    ? copy.none(homeName)
+                    : weak
+                      ? copy.low(homeName)
+                      : copy.good(homeName, copy.levelWord[home.level])}
                 </p>
                 <p className="m-0 mt-0.5 text-12 leading-[1.4]">
-                  {(weak ? copy.lowBody : copy.goodBody)(jobsLine(homeArea?.titles ?? [], name))}
+                  {noData
+                    ? places.length
+                      ? copy.noneBody
+                      : copy.noneAlone
+                    : (weak ? (places.length ? copy.lowBody : copy.lowAlone) : copy.goodBody)(
+                        jobsLine(homeArea?.titles ?? [], name),
+                      )}
                 </p>
               </div>
             </div>
@@ -834,7 +1000,9 @@ function BestSection({
   const [open, setOpen] = useState(false)
   const demand = topDemand(explore)
   const { regions, name } = demandPicture(explore)
-  if (!demand && !training && !assessment) return null
+  // Without a place there is nothing to measure from, so no center is called best (QA-2026-11-28-NEW3).
+  const needPlace = !explore.reference
+  if (!demand && !training && !assessment && !needPlace) return null
   const canAnalyse = Boolean(explore.demandCode && explore.outlook.data)
   return (
     <section className="flex flex-col gap-2">
@@ -849,6 +1017,17 @@ function BestSection({
               pick={best.demand}
               onArea={onArea}
             />
+          </li>
+        )}
+        {needPlace && (
+          <li>
+            <p
+              role="status"
+              className="m-0 flex items-start gap-2 rounded-12 border border-border bg-surface p-3 text-13 leading-[1.5] text-ink"
+            >
+              <Icon name="pin" className="mt-0.5 flex-none text-blue" />
+              {best.needPlace}
+            </p>
           </li>
         )}
         {training && (
@@ -911,6 +1090,7 @@ export function SkillResults({
   onSelect,
   onArea,
   onQualification,
+  highlightId = null,
 }: {
   explore: Explore
   view: View
@@ -918,6 +1098,8 @@ export function SkillResults({
   onArea: (regionCode: string) => void
   /** A qualification suggested from the learner's skills, searched as one chosen from the library. */
   onQualification: (code: string, name: string) => void
+  /** The center last opened from the list or the map (US-0014 AC2). */
+  highlightId?: string | null
 }) {
   const copy = useCopy().explore.results
   const { matches, centers, search } = explore
@@ -929,27 +1111,46 @@ export function SkillResults({
       </p>
     )
   }
-  const training = rowsFor('training', matches, centers)
-  const assessment = rowsFor('assessment', matches, centers)
+  const hasPlace = explore.reference !== null
+  const training = rowsFor('training', matches, centers, explore.rangeKm, hasPlace)
+  const assessment = rowsFor('assessment', matches, centers, explore.rangeKm, hasPlace)
   const both = bothRows(matches, centers)
+  // No center of either kind lists any match (once centers have loaded): say so once, with ways to widen the search.
+  const nowhere =
+    centers.length > 0 && !training.length && !assessment.length
+      ? [...matches].sort((x, y) => y.score - x.score)[0]
+      : undefined
   return (
     <div className="flex flex-col gap-5">
       {view === 'all' && (
         <BestSection
           explore={explore}
-          training={training[0]}
-          assessment={assessment[0]}
+          training={explore.reference ? training[0] : undefined}
+          assessment={explore.reference ? assessment[0] : undefined}
           onSelect={onSelect}
           onArea={onArea}
         />
       )}
       {(view === 'all' || view === 'training') && (
-        <CenterSection tone="training" rows={training} onSelect={onSelect} />
+        <CenterSection
+          tone="training"
+          rows={training}
+          nowhere={nowhere}
+          highlightId={highlightId}
+          onSelect={onSelect}
+        />
       )}
       {(view === 'all' || view === 'assessment') && (
-        <CenterSection tone="assessment" rows={assessment} onSelect={onSelect} />
+        <CenterSection
+          tone="assessment"
+          rows={assessment}
+          nowhere={view === 'assessment' ? nowhere : undefined}
+          highlightId={highlightId}
+          onSelect={onSelect}
+        />
       )}
       {view === 'all' && <CenterSection tone="both" rows={both} onSelect={onSelect} />}
+      {(view === 'all' || view === 'demand') && <ProvinceJobs explore={explore} />}
       {(view === 'all' || view === 'demand') && (
         <WorkSection explore={explore} onArea={onArea} onQualification={onQualification} />
       )}

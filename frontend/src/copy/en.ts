@@ -1295,6 +1295,8 @@ export const en = {
       details: 'Program details',
       fit: (score: number) => `${score}% fit`,
       scholarship: 'Scholarship open',
+      sampleScholarship: 'Sample scholarship data for the December 2 demo.',
+      scholarshipCloses: (day: string) => `Scholarship closes ${day}`,
       why: 'Why this program?',
       whyNote: 'Fit considers your goal, location, start date and preferences.',
       hours: (n: number) => `${figure(n)} hours`,
@@ -2837,6 +2839,19 @@ export const en = {
       none: 'No center offers this qualification yet.',
       needPlace: 'Share your location or type a city to see the centers ranked for you.',
     },
+    // "Jobs posted in <province>" in the results, when the nearest training is far (QA: jobs in the learner's province).
+    provinceJobs: {
+      heading: (province: string) => `Jobs posted in ${province}`,
+      pay: (pay: string) => `Typically ${pay} a month`,
+      linked: (name: string) => `Qualification: ${name}`,
+      nearest: (center: string, trip: string) => (trip ? `Nearest center: ${center} · ${trip}` : `Nearest center: ${center}`),
+      km: '{km} km',
+      source: (date: string) => `Job postings on PhilJobNet, ${date}`,
+      sourceUndated: 'Job postings on PhilJobNet',
+      back: 'Back to results',
+      close: 'Close',
+      noCenters: 'No center lists this qualification yet.',
+    },
     // The "Around you" card over the map's top right (a section of the results sheet on a phone).
     aroundYou: {
       label: 'Around you',
@@ -3281,6 +3296,9 @@ export const en = {
         demand: 'Most in demand',
         training: 'Best place to train',
         assessment: 'Best place to get assessed',
+        // No place to measure from (US-0005 AC2): no center is called best, the learner is asked for a place.
+        needPlace:
+          'Share your location or type a city to see your best place to train and get assessed.',
         analysis: 'Analysis',
         close: 'Close the analysis',
         // The dialog behind the Analysis button: why each of the three cards was picked, from the same records.
@@ -3352,6 +3370,11 @@ export const en = {
       none: 'No center lists these qualifications yet.',
       trip: (km: number | null, town: string | null) =>
         [km === null ? null : `${km} km`, town].filter(Boolean).join(' · '),
+      // A center in a qualification's ranked list (US-0011 AC1, AC2): its distance, travel time and town.
+      about: (time: string) => `about ${time}`,
+      moreCenters: (count: number) => `Show ${count} more ${count === 1 ? 'center' : 'centers'}`,
+      fewerCenters: 'Show fewer centers',
+      rankedLabel: (name: string) => `Centers for ${name}, nearest first`,
       work: {
         heading: 'Work: where your skills are in demand',
         note: 'Places hiring for jobs that match what you can do.',
@@ -3362,6 +3385,12 @@ export const en = {
         low: (place: string) => `Near you (${place}): low demand`,
         lowBody: (jobs: string) =>
           `Few openings for ${jobs} here. These places are hiring instead.`,
+        lowAlone: (jobs: string) => `Few openings for ${jobs} here.`,
+        // No records for the area (US-0018 AC5, the PO's exact words, 23 Nov 2026): no level is guessed.
+        none: (place: string) => `Near you (${place}): Demand not available`,
+        noneBody:
+          'No job records here yet: missing data, not low demand. These places have records:',
+        noneAlone: 'No job records here yet: missing data, not low demand.',
         good: (place: string, level: string) => `Near you (${place}): ${level} demand`,
         goodBody: (jobs: string) => `Openings for ${jobs} here, and in these places too.`,
         level: { high: 'High demand', moderate: 'Some demand', low: 'Low demand' },
