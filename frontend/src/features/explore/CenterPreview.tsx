@@ -17,7 +17,7 @@ import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestio
 import type { ClientConfig } from '../training/api.ts'
 import { googleMapsDirections, RoutePanel } from '../training/CenterDetail.tsx'
 import { placeLabel, type Center, type Point } from '../training/centers.ts'
-import { ScholarshipSampleNote } from '../training/ScholarshipSampleNote.tsx'
+import { ScholarshipSummary } from '../training/ScholarshipSummary.tsx'
 import { TripMeta, useCenterDetails } from './Panels.tsx'
 import { useExploreStore } from './useExplore.ts'
 
@@ -155,16 +155,6 @@ export function CenterPreview({
         : !codes.size || codes.has(program.qualification.code)),
   )
   const scholarship = scholarshipPrograms.length > 0
-  const scholarshipDates = [
-    ...new Map(
-      scholarshipPrograms
-        .filter((program) => program.scholarship_closes_on)
-        .map((program) => [
-          `${program.qualification.code}:${program.scholarship_closes_on}`,
-          program,
-        ]),
-    ).values(),
-  ]
 
   return (
     <article
@@ -232,24 +222,13 @@ export function CenterPreview({
               <Icon name="info" />
               {copy.information}
             </h3>
-            {(center.kind === 'assessment' || scholarship) && (
+            {center.kind === 'assessment' && (
               <p className="m-0 text-12 font-semibold text-good-ink">
                 {center.kind === 'assessment' ? card.leadsToNc : en.explore.results.scholarship}
               </p>
             )}
             {center.kind === 'training' && scholarship && (
-              <div className="flex flex-col gap-1 text-12 text-muted">
-                <ScholarshipSampleNote programs={scholarshipPrograms} />
-                {scholarshipDates.map((program) => (
-                  <p
-                    key={`${program.qualification.code}:${program.scholarship_closes_on}`}
-                    className="m-0"
-                  >
-                    {program.qualification.name} ·{' '}
-                    {en.training.programs.scholarshipCloses(program.scholarship_closes_on!)}
-                  </p>
-                ))}
-              </div>
+              <ScholarshipSummary programs={scholarshipPrograms} />
             )}
             <p className="m-0 flex items-start gap-2 text-12 leading-[1.5] text-ink">
               <Icon name="pin" className="mt-0.5 flex-none text-muted" label={card.address} />
