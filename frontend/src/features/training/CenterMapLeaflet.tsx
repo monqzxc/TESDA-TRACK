@@ -739,21 +739,12 @@ function Pins({
     const marker = markers.current.get(selectedId)
     if (!marker || route) return
     const open = () => {
-      if (!hideCenterPopups) {
-        // React-Leaflet creates a popup's options once. Refresh its padding when the
-        // center preview opens beside the list, otherwise Directions stays behind it.
-        const selectedPopup = marker.getPopup()
-        if (selectedPopup) {
-          selectedPopup.options.autoPanPaddingTopLeft = L.point(inset + 24, 24)
-        }
-        marker.openPopup()
-        selectedPopup?.update()
-      }
+      if (!hideCenterPopups) marker.openPopup()
     }
     // A recommended pin stands outside the clusters, so there's no cluster to open first.
     if (group.current?.hasLayer(marker)) group.current.zoomToShowLayer(marker, open)
     else open()
-  }, [selectedId, focus, route, map, hideCenterPopups, inset])
+  }, [selectedId, focus, route, map, hideCenterPopups])
 
   const pin = (center: Center) => {
     const selected = center.id === selectedId

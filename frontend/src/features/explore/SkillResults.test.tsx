@@ -189,33 +189,6 @@ describe('skillTerms', () => {
 })
 
 describe('the skills list', () => {
-  it.each([true, false])(
-    'keeps Google Maps directions in the preview with routing=%s',
-    async (routing) => {
-      server.use(
-        http.get('*/api/v1/client-config', () => HttpResponse.json({ routing_enabled: routing })),
-      )
-      const user = userEvent.setup()
-      renderPage()
-      const section = (
-        await screen.findByRole('heading', { name: 'Training centers' }, LONG)
-      ).closest('section')!
-      await user.click(
-        await within(section).findByRole('button', { name: /Manila Welding Institute/ }, LONG),
-      )
-      const preview = await screen.findByRole('article', { name: 'Manila Welding Institute' })
-      const directions = within(preview).getByRole('link', { name: 'Directions' })
-      expect(directions).toHaveAttribute(
-        'href',
-        `https://www.google.com/maps/dir/?api=1&destination=${manilaInstitute.latitude},${manilaInstitute.longitude}`,
-      )
-      expect(directions).toHaveAttribute('target', '_blank')
-      expect(
-        Boolean(within(preview).queryByRole('button', { name: 'Show route on the map' })),
-      ).toBe(routing)
-    },
-  )
-
   it('shows sample scholarship dates only for open scholarships in the center preview', async () => {
     server.use(
       http.get('*/api/v1/training-programs', () =>

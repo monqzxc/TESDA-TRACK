@@ -445,9 +445,6 @@ export default function ExplorePage() {
   ) => {
     // Back on the list, this center's entry is marked (US-0014 AC2), whether it was picked there or on the map.
     setLastCenter(id)
-    // Leave room for the pin popup's directions beside the center preview. The
-    // learner can expand the demand overview again whenever they want it.
-    if (tabletUp) setAroundOpen(false)
     // Leaving the list, keep its place to come back to.
     if (!panelCenter && !analysisOpen) listScroll.current = scroller.current?.scrollTop ?? 0
     navigate(`${location.pathname}${location.search}${location.hash}`, {
