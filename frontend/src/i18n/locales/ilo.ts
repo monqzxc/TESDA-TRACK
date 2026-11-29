@@ -786,7 +786,6 @@ export const ilo: Record<string, string> = {
     'Pattapatta manipud iti {0} iti nagbaetan dagiti airport, saan nga iskedyul ti eroplano: kitaen dagiti airline para iti flight ken pletemo. Mangted iti oras a mapan iti airport ({1} manipud kenka), agcheck-in, ken agbiahe iti {2} agingga iti sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Saan a makarga ti direksion ita. Padasem manen iti apagbiit, wenno luktan ti Google Maps.',
-  'Sample data for the December 2 demo': 'Sample a datos para iti demo iti Disiembre 2',
   'Map of training and assessment centers': 'Mapa dagiti sentro ti panagsanay ken panagsukat',
   'No centers match this search yet.': 'Awan pay ti sentro a maitunos iti daytoy a panagbiruk.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -926,8 +925,6 @@ export const ilo: Record<string, string> = {
   '1 center shown': '1 a sentro ti maipakpakita',
   '{0} centers shown': '{0} a sentro ti maipakpakita',
   'Centers within {0} km: {1}': 'Dagiti sentro iti uneg ti {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Dagiti sample a sentro para iti demo iti Disiembre 2. Saan daytoy nga opisial a listaan ti TESDA: inaramid laeng dagiti nagan, lugar ken iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample a datos para iti demonstrasion, saan nga opisial a rekord ti TESDA. Kumpirmaren dagiti pudno a serbisio iti TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -981,8 +978,8 @@ export const ilo: Record<string, string> = {
     'Umuna dagiti ab-ababa a biahe. Ti sentro nga addaan iti nakalukat a scholarship wenno ad-adu a demand ket umuna iti sentro nga agpada ti biahena.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Umuna dagiti ab-ababa a biahe. Ti sentro nga addaan iti nakalukat a scholarship wenno ad-adu a demand ket umuna iti sentro nga agpada ti biahena, kasta met ti assessment center no ipakita ti TSP profile mo a mabalin a nakasaganakan.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Natantia dagiti oras ti biahe manipud iti nalinteg nga adayo para iti demo iti Disiembre 2, saan a narukod a ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Natantia dagiti oras ti biahe manipud iti nalinteg nga adayo, saan a narukod a ruta.',
   'No center offers this qualification yet.':
     'Awan pay ti sentro a mangidaton iti daytoy a kwalipikasion.',
   'Share your location or type a city to see the centers ranked for you.':

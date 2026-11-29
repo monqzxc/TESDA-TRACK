@@ -206,13 +206,13 @@ describe('Training & Assessment', () => {
 
     expect(await screen.findByText('Scholarship open')).toBeInTheDocument()
     expect(screen.getAllByText('Scholarship open')).toHaveLength(1)
-    expect(screen.getAllByText('Sample scholarship data for the December 2 demo.')).toHaveLength(1)
+    expect(screen.getAllByText('Sample data')).toHaveLength(1)
 
     await user.click(screen.getAllByRole('button', { name: 'Program details' })[0])
     const dialog = await screen.findByRole('dialog', { name: open.title })
     expect(within(dialog).getByText('Scholarship open')).toBeInTheDocument()
     expect(
-      within(dialog).getByText('Sample scholarship data for the December 2 demo.'),
+      within(dialog).getByText('Sample data'),
     ).toBeVisible()
   })
 

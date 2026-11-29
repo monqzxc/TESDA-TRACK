@@ -1295,7 +1295,7 @@ export const en = {
       details: 'Program details',
       fit: (score: number) => `${score}% fit`,
       scholarship: 'Scholarship open',
-      sampleScholarship: 'Sample scholarship data for the December 2 demo.',
+      sampleScholarship: 'Sample data',
       scholarshipCloses: (day: string) => `Scholarship closes ${day}`,
       why: 'Why this program?',
       whyNote: 'Fit considers your goal, location, start date and preferences.',
@@ -2510,7 +2510,7 @@ export const en = {
   explore: {
     // US-0017 AC8: while TESDA's approval of its lists is pending, the demo shows labelled sample centers.
     sampleCenters:
-      'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.',
+      'Sample data',
     panel: {
       collapse: 'Show less',
       closeSheet: 'Close map panel',
@@ -2835,7 +2835,7 @@ export const en = {
         'Centers rank by estimated travel time and distance. An open scholarship or high regional demand can favor a similar trip. Your location stays on your device.',
       sample: 'Sample data',
       sampleNote:
-        'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.',
+        'Travel times are estimated from straight-line distance, not measured routes.',
       none: 'No center offers this qualification yet.',
       needPlace: 'Share your location or type a city to see the centers ranked for you.',
     },
@@ -3268,7 +3268,6 @@ export const en = {
     // A center opened from the skills list: photo, flag, then Overview and Qualifications.
     preview: {
       close: 'Close',
-      sampleImage: 'Sample image',
       flag: 'Raise a concern about this center',
       flagHint: 'Something wrong or out of date? Tell us and a reviewer will check it.',
       tabs: 'About this center',

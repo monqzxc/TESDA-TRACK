@@ -791,7 +791,6 @@ export const ceb: Record<string, string> = {
     'Banabana gikan sa {0} tali sa mga tugpahanan, dili iskedyul sa eroplano: susiha ang mga airline para sa flight ug pliti. Hatagi og panahon ang pag-adto sa tugpahanan ({1} gikan nimo), check-in, ug pagbiyahe og {2} padulong sa sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Dili makarga ang direksyon karon. Sulayi pag-usab sa makadiyot, o ablihi ang Google Maps.',
-  'Sample data for the December 2 demo': 'Sample nga datos para sa demo sa Disyembre 2',
   'Map of training and assessment centers': 'Mapa sa mga sentro sa pagbansay ug pagsusi',
   'No centers match this search yet.': 'Wala pay sentro nga tugma niini nga pagpangita.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -931,8 +930,6 @@ export const ceb: Record<string, string> = {
   '1 center shown': '1 ka sentro ang gipakita',
   '{0} centers shown': '{0} ka sentro ang gipakita',
   'Centers within {0} km: {1}': 'Mga sentro sulod sa {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga sample nga sentro para sa demo sa Disyembre 2. Dili kini opisyal nga lista sa TESDA: hinimo-himo ra ang mga ngalan, lugar ug iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample nga datos para sa demonstrasyon, dili opisyal nga rekord sa TESDA. Kumpirmaha ang tinuod nga serbisyo sa TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -986,8 +983,8 @@ export const ceb: Record<string, string> = {
     'Mauna ang mas mubo nga biyahe. Ang sentro nga adunay bukas nga scholarship o mas daghang demand mosaka labaw sa usa nga parehas ang biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Mauna ang mas mubo nga biyahe. Ang sentro nga adunay bukas nga scholarship o mas daghang demand mosaka labaw sa usa nga parehas ang biyahe, ug ingon usab ang assessment center kung nagpakita ang imong TSP profile nga mahimong andam ka na.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Gibanabana ang oras sa biyahe gikan sa tul-id nga gilay-on para sa demo sa Disyembre 2, dili gisukod nga ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Gibanabana ang oras sa biyahe gikan sa tul-id nga gilay-on, dili gisukod nga ruta.',
   'No center offers this qualification yet.':
     'Wala pay sentro nga nagtanyag niining kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

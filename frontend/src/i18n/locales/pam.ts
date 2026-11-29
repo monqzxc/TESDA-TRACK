@@ -1448,7 +1448,6 @@ export const pam: Record<string, string> = {
   '{0} to {1} · about {2} in the air': '{0} anggang {1} · intang {2} king angin',
   'An estimate from the {0} between the airports, not an airline schedule: check airlines for flights and fares. Allow time to reach the airport ({1} from you), check in, and travel {2} on to the center.':
     'Tantiya ibat king {0} king pagitan da reng paliparan, e iskedyul ning eroplanu: surian la reng airline para king flight ampong pasahi. Mibie kang panaun para king pamunta king paliparan ({1} ibat keka), check-in, ampong pamibiyahe {2} anggang king sentro.',
-  'Sample data for the December 2 demo': 'Sample a datos para king demo king Disyembri 2',
   'Centers couldn’t be loaded. Try again from the list.':
     'E akarga deng sentro. Subukan mu pasibayu ibat king listaan.',
   'The detailed map could not load, so the OpenStreetMap map is shown instead.':
@@ -1572,8 +1571,6 @@ export const pam: Record<string, string> = {
   '1 center shown': '1 a sentro ing pakit',
   '{0} centers shown': '{0} a sentro ing pakit',
   'Centers within {0} km: {1}': 'Reng sentro king lub ning {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Sample a sentro para king demo king Disyembre 2. Ali iti opisyal a listaan ning TESDA: gewa-gewa mu la reng lagyu, lugal ampong iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample a datos para king demonstrasyun, ali opisyal a rekord ning TESDA. Kumpirman me ing tutung serbisyu king TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -1626,8 +1623,8 @@ export const pam: Record<string, string> = {
     'Mumuna la reng mas malapit a byahe. Ing sentro a atin bukas a scholarship o mas pakakailangan, mumuna ya king sentro a pareu ing byahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Mumuna la reng mas malapit a byahe. Ing sentro a atin bukas a scholarship o mas pakakailangan, mumuna ya king sentro a pareu ing byahe, ampo naman ing assessment center nung ing TSP profile mu pakit na a malyari makasadya na ka.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tantiya mu la reng oras ning byahe manibat king tuwid a layu para king demo king Disyembre 2, ali sukat a dalan.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tantiya mu la reng oras ning byahe manibat king tuwid a layu, ali sukat a dalan.',
   'No center offers this qualification yet.':
     'Ala pang sentro a mag-alok ning kwalipikasyun a iti.',
   'Share your location or type a city to see the centers ranked for you.':

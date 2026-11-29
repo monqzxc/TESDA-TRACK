@@ -792,7 +792,6 @@ export const hil: Record<string, string> = {
     'Banabana halin sa {0} sa tunga sang mga paluparan, indi iskedyul sang eroplano: usisaa ang mga airline para sa flight kag plete. Hatagi sang tion ang pagkadto sa paluparan ({1} halin sa imo), check-in, kag pagbiyahe sang {2} pakadto sa sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Indi makarga ang direksyon subong. Tilawi liwat sa malip-ot nga tion, ukon abrihi ang Google Maps.',
-  'Sample data for the December 2 demo': 'Sample nga datos para sa demo sa Disyembre 2',
   'Map of training and assessment centers': 'Mapa sang mga sentro sang pagbansay kag pagtasa',
   'No centers match this search yet.': 'Wala pa sing sentro nga tugma sa sini nga pagpangita.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -934,8 +933,6 @@ export const hil: Record<string, string> = {
   '1 center shown': '1 ka sentro ang ginapakita',
   '{0} centers shown': '{0} ka sentro ang ginapakita',
   'Centers within {0} km: {1}': 'Mga sentro sa sulod sang {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga sample nga sentro para sa demo sa Disyembre 2. Indi ini opisyal nga lista sang TESDA: ginhimo-himo lang ang mga ngalan, lugar kag iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample nga datos para sa demonstrasyon, indi opisyal nga rekord sang TESDA. Kumpirmaha ang matuod nga serbisyo sa TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -989,8 +986,8 @@ export const hil: Record<string, string> = {
     'Nagauna ang mas malip-ot nga biyahe. Ang sentro nga may bukas nga scholarship ukon mas madamo nga demand nagasaka sa ibabaw sang isa nga pareho ang biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Nagauna ang mas malip-ot nga biyahe. Ang sentro nga may bukas nga scholarship ukon mas madamo nga demand nagasaka sa ibabaw sang isa nga pareho ang biyahe, kag amo man ang assessment center kon nagapakita ang imo TSP profile nga mahimo nga handa ka na.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Gintantiya ang oras sang biyahe halin sa tadlong nga kalayuon para sa demo sa Disyembre 2, indi gintakos nga ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Gintantiya ang oras sang biyahe halin sa tadlong nga kalayuon, indi gintakos nga ruta.',
   'No center offers this qualification yet.':
     'Wala pa sang sentro nga nagatanyag sini nga kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

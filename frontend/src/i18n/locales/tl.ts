@@ -1672,8 +1672,6 @@ export const tl: Record<string, string> = {
   '{0} centers shown': '{0} sentrong ipinapakita',
   'Centers within {0} km: {1}': 'Mga sentro sa loob ng {0} km: {1}',
   // US-0017 AC8: sample centers for the December 2 demo.
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga halimbawang sentro para sa demo sa Disyembre 2. Hindi ito opisyal na listahan ng TESDA: gawa-gawa lamang ang mga pangalan, lugar at iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Halimbawang datos para sa demonstrasyon, hindi opisyal na tala ng TESDA. Kumpirmahin ang totoong serbisyo sa TESDA.',
   // Career Map, Supply & Demand panel, suggestion feedback and Find my pathway (QA-2026-11-19-EXP1).
@@ -2050,8 +2048,8 @@ export const tl: Record<string, string> = {
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Nauuna ang mas maiikling biyahe. Umaangat ang sentrong may bukas na scholarship o mas mataas na demand kaysa sa sentrong halos kapareho ang biyahe, gayundin ang sentro ng pagtatasa kapag ayon sa TSP profile mo ay maaaring handa ka na.',
   'Sample data': 'Halimbawang datos',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tantiya lamang ang oras ng biyahe mula sa tuwid na layo para sa demo sa Disyembre 2, hindi sukat ng aktwal na ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tantiya lamang ang oras ng biyahe mula sa tuwid na layo, hindi sukat ng aktwal na ruta.',
   'No center offers this qualification yet.': 'Wala pang sentrong nag-aalok ng kwalipikasyong ito.',
   'Share your location or type a city to see the centers ranked for you.':
     'Ibahagi ang lokasyon mo o mag-type ng lungsod para makita ang mga sentrong inayos para sa iyo.',

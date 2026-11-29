@@ -21,7 +21,7 @@ def test_demo_data_is_clearly_marked_and_covers_every_region(session):
     assert len({p.region_code for p in providers}) == 18
     learners = session.exec(select(Learner)).all()
     assert len(learners) == 6 and all(l.email.endswith("@" + DEMO_EMAIL_DOMAIN) for l in learners)
-    assert all(program.description.endswith("Not a real offering.") for program in session.exec(select(TrainingProgram)))
+    assert all(program.description.startswith("Sample program for ") for program in session.exec(select(TrainingProgram)))
     assert report.learners == 6 and report.programs == count(session, TrainingProgram)
 
 

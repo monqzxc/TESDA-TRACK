@@ -790,7 +790,6 @@ export const bcl: Record<string, string> = {
     'Tantya hale sa {0} sa pag-ultanan kan mga airport, bakong iskedyul nin eroplano: hilingon an mga airline para sa flight asin pasahe. Tawan nin oras an pagduman sa airport ({1} hale saimo), check-in, asin pagbiyahe nin {2} pasiring sa sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Dai makarga an direksyon ngonyan. Probaran giraray sa madali, o bukasan an Google Maps.',
-  'Sample data for the December 2 demo': 'Sample na datos para sa demo sa Disyembre 2',
   'Map of training and assessment centers': 'Mapa kan mga sentro nin pag-adal asin pagtasa',
   'No centers match this search yet.': 'Mayo pang sentro na tugma sa paghanap na ini.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -930,8 +929,6 @@ export const bcl: Record<string, string> = {
   '1 center shown': '1 na sentro an ipinapahiling',
   '{0} centers shown': '{0} na sentro an ipinapahiling',
   'Centers within {0} km: {1}': 'Mga sentro sa laog nin {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga sample na sentro para sa demo sa Disyembre 2. Bako ini opisyal na listahan kan TESDA: gibo-gibo sana an mga pangaran, lugar asin iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample na datos para sa demonstrasyon, bakong opisyal na rekord kan TESDA. Kumpirmaron an totoong serbisyo sa TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -986,8 +983,8 @@ export const bcl: Record<string, string> = {
     'Nauuna an mas halipot na biyahe. An sentro na igwang bukas na scholarship o mas dakol na demand nauuna sa sarong parehong biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Nauuna an mas halipot na biyahe. An sentro na igwang bukas na scholarship o mas dakol na demand nauuna sa sarong parehong biyahe, asin siring man an assessment center kun ipinapahiling kan saimong TSP profile na pwedeng handa ka na.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tinantiya an oras nin biyahe hale sa tuwid na rayo para sa demo sa Disyembre 2, bakong sinukol na ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tinantiya an oras nin biyahe hale sa tuwid na rayo, bakong sinukol na ruta.',
   'No center offers this qualification yet.': 'Mayo pang sentrong nag-aalok kaining kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':
     'Ibahagi an saimong lokasyon o i-type an siyudad tanganing mahiling an mga sentrong pinagsunod-sunod para saimo.',

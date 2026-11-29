@@ -778,7 +778,6 @@ export const pag: Record<string, string> = {
     'Tantiya manlapud {0} ed pegley na saray paliparan, aliwan iskedyul na eroplano: nengnengen iray airline parad flight tan pasahe. Mangiter na oras ed panla ed paliparan ({1} manlapud sika), check-in, tan panbiahe na {2} anggad sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Ag nakarga so direksyon natan. Subokan lamet ed ag nabayag, o ibukas so Google Maps.',
-  'Sample data for the December 2 demo': 'Sample a datos parad demo ed Disyembre 2',
   'Map of training and assessment centers': 'Mapa na saray sentro na pansanay tan panageksamin',
   'No centers match this search yet.': 'Anggapo ni so sentro ya tugma ed sayan panaanap.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -918,8 +917,6 @@ export const pag: Record<string, string> = {
   '1 center shown': '1 a sentro so ipapanengneng',
   '{0} centers shown': '{0} a sentro so ipapanengneng',
   'Centers within {0} km: {1}': 'Saray sentro ed loob na {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Saray sample a sentro para ed demo ed Disyembre 2. Aliwan opisyal a listaan na TESDA: ginawa-gawa labat iray ngaran, lugar tan iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample a datos para ed demonstrasyon, aliwan opisyal a rekord na TESDA. Kumpirmaen so tuloy a serbisyo ed TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -971,8 +968,8 @@ export const pag: Record<string, string> = {
     'Ompaunona iray mas ababa a biyahe. Say sentro a walaay abukas a scholarship odino mas dakel a demand so ompaunona ed sakey a parehon biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Ompaunona iray mas ababa a biyahe. Say sentro a walaay abukas a scholarship odino mas dakel a demand so ompaunona ed sakey a parehon biyahe, tan ontan met so assessment center no ipapanengneng na TSP profile mo a nayarin paraan ka la.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tinantiya iray oras na biyahe manlapud tuloy ya arawi parad demo ed Disyembre 2, aliwan sinukat a ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tinantiya iray oras na biyahe manlapud tuloy ya arawi, aliwan sinukat a ruta.',
   'No center offers this qualification yet.':
     'Anggapo ni so sentro ya mangiyopresi na sayan kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

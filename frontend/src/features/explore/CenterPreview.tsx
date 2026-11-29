@@ -25,11 +25,6 @@ import { useExploreStore } from './useExplore.ts'
 // flag to raise a concern, its name and trip, then two tabs: Overview (the center's information and the travel time)
 // and Qualifications (everything it lists, the learner's matches first). Small type, like the list beside it.
 
-/** The header's look per kind of center while no photo of it is on record: a drawn sample image. */
-const sample = {
-  training: 'from-[#dbe7fb] via-[#eaf1fd] to-[#c9daf8] text-blue',
-  assessment: 'from-[#d5efe9] via-[#e8f6f2] to-[#c2e6dd] text-teal',
-} as const
 const kindLabel = {
   training: 'text-blue',
   assessment: 'text-teal',
@@ -41,41 +36,13 @@ const sectionHeading = 'm-0 flex items-center gap-1.5 text-12 font-bold text-nav
 const tab =
   'relative flex min-h-10 flex-1 cursor-pointer items-center justify-center text-13 font-semibold text-muted outline-none data-hovered:text-navy data-selected:text-navy data-focus-visible:outline-3 data-focus-visible:-outline-offset-3 data-focus-visible:outline-focus'
 
-function SampleImage({ center }: { center: Center }) {
-  const copy = useCopy().explore.preview
+function CenterPhoto({ center }: { center: Center }) {
   return (
-    <div
-      role="img"
-      aria-label={copy.sampleImage}
-      className={cx(
-        'relative grid h-36 place-items-center overflow-hidden bg-gradient-to-br',
-        sample[center.kind],
-      )}
-    >
-      {/* A simple building: roof, walls and windows, in the kind's color. */}
-      <svg aria-hidden="true" viewBox="0 0 160 90" className="h-24 w-auto opacity-80">
-        <path d="M20 40 80 12l60 28" fill="none" stroke="currentColor" strokeWidth="4" />
-        <rect
-          x="30"
-          y="40"
-          width="100"
-          height="44"
-          rx="3"
-          fill="currentColor"
-          fillOpacity="0.14"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        {[44, 66, 94, 116].map((x) => (
-          <rect key={x} x={x - 6} y="50" width="12" height="10" rx="1.5" fill="currentColor" />
-        ))}
-        <rect x="72" y="62" width="16" height="22" rx="2" fill="currentColor" />
-        <circle cx="80" cy="30" r="5" fill="currentColor" />
-      </svg>
-      <span className="absolute bottom-2 left-3 rounded-full bg-surface/85 px-2 py-0.5 text-11 font-semibold text-muted">
-        {copy.sampleImage}
-      </span>
-    </div>
+    <img
+      src="/img/centers/tesda-center.jpg"
+      alt={center.name}
+      className="block h-36 w-full object-cover"
+    />
   )
 }
 
@@ -175,7 +142,7 @@ export function CenterPreview({
       )}
     >
       <div className="relative flex-none">
-        <SampleImage center={center} />
+        <CenterPhoto center={center} />
         <Button
           aria-label={copy.close}
           onPress={onClose}
