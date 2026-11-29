@@ -1,5 +1,8 @@
 /** Filipino interface copy. Product names and official qualification names stay unchanged. */
 export const tl: Record<string, string> = {
+  '{0} qualifications with open scholarships': '{0} kwalipikasyong may bukas na scholarship',
+  'Show {0} more programs': 'Ipakita ang {0} pang programa',
+  'Show fewer programs': 'Bawasan ang ipinapakitang programa',
   'Scholarship closes {0}': 'Magsasara ang scholarship sa {0}',
   'Your skills. Your next chapter.': 'Ang iyong kakayahan. Ang susunod mong kabanata.',
   'TESDA Track home': 'Home ng TESDA Track',

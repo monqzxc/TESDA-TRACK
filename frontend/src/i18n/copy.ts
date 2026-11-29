@@ -9,11 +9,12 @@ import { ilo } from './locales/ilo.ts'
 import { pag } from './locales/pag.ts'
 import { pam } from './locales/pam.ts'
 import { tl } from './locales/tl.ts'
+import { tlLanding } from './locales/tlLanding.ts'
 import { war } from './locales/war.ts'
 import { createTranslator, type Dictionary } from './translate.ts'
 
 const dictionaries: Record<Exclude<Language, 'en'>, Dictionary> = {
-  tl,
+  tl: { ...tl, ...tlLanding },
   pam,
   ceb,
   ilo,

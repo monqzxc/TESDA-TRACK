@@ -28,7 +28,8 @@ const CARD_COLORS = [
 export function About() {
   const pageCopy = useCopy().landingPage
   const copy = pageCopy.about
-  const split = copy.title.indexOf(' We’ll')
+  const sentenceEnd = copy.title.indexOf('. ')
+  const split = sentenceEnd < 0 ? -1 : sentenceEnd + 1
   return (
     <section id="about" aria-labelledby="about-title" className={cx(section, 'bg-(--l-panel)')}>
       <div className={cx(wrap, 'flex flex-col gap-12')}>

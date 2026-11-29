@@ -48,17 +48,12 @@ describe('language selection', () => {
     expect(localStorage.getItem(LANGUAGE_KEY)).toBe('tl')
     await waitFor(() => expect(document.title).not.toContain('Your goal'))
 
-    await user.selectOptions(selector, 'pam')
-    expect(
-      await screen.findByRole('link', { name: 'Aklatan da reng kwalipikasyun' }),
-    ).toBeInTheDocument()
-    expect(goal).toHaveValue('I want to repair computers {1}')
     await user.selectOptions(selector, 'en')
     expect(screen.getByRole('link', { name: 'Qualifications Library' })).toBeInTheDocument()
     expect(goal).toHaveValue('I want to repair computers {1}')
   })
 
-  it('offers every agreed language and updates document language and both mounted selectors', async () => {
+  it('offers only English and Filipino and synchronizes both mounted selectors', async () => {
     const user = userEvent.setup()
     render(
       <LanguageProvider>
@@ -67,7 +62,10 @@ describe('language selection', () => {
       </LanguageProvider>,
     )
     const [first, second] = screen.getAllByRole('combobox', { name: 'Language / Wika' })
-    expect(first.querySelectorAll('option')).toHaveLength(9)
+    expect([...first.querySelectorAll('option')].map((option) => option.textContent)).toEqual([
+      'English',
+      'Filipino',
+    ])
     for (const { code } of languages) {
       await user.selectOptions(first, code)
       expect(second).toHaveValue(code)
@@ -79,9 +77,13 @@ describe('language selection', () => {
   it('synchronizes another tab and rejects unknown saved language values', () => {
     render(<LanguageSelector />)
     act(() =>
-      window.dispatchEvent(new StorageEvent('storage', { key: LANGUAGE_KEY, newValue: 'ceb' })),
+      window.dispatchEvent(new StorageEvent('storage', { key: LANGUAGE_KEY, newValue: 'tl' })),
     )
-    expect(screen.getByRole('combobox')).toHaveValue('ceb')
+    expect(screen.getByRole('combobox')).toHaveValue('tl')
+    act(() =>
+      window.dispatchEvent(new StorageEvent('storage', { key: LANGUAGE_KEY, newValue: 'pam' })),
+    )
+    expect(screen.getByRole('combobox')).toHaveValue('en')
     act(() =>
       window.dispatchEvent(new StorageEvent('storage', { key: LANGUAGE_KEY, newValue: 'unknown' })),
     )
@@ -94,8 +96,8 @@ describe('language selection', () => {
       throw new Error('Blocked')
     })
     render(<LanguageSelector />)
-    await user.selectOptions(screen.getByRole('combobox'), 'pam')
-    expect(screen.getByRole('combobox')).toHaveValue('pam')
-    expect(getCopy().nav.finder).toBe('Alapan ing dalan ku')
+    await user.selectOptions(screen.getByRole('combobox'), 'tl')
+    expect(screen.getByRole('combobox')).toHaveValue('tl')
+    expect(getCopy().nav.finder).toBe('Hanapin ang aking landas')
   })
 })
