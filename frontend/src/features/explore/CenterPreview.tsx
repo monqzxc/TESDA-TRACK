@@ -36,10 +36,13 @@ const sectionHeading = 'm-0 flex items-center gap-1.5 text-12 font-bold text-nav
 const tab =
   'relative flex min-h-10 flex-1 cursor-pointer items-center justify-center text-13 font-semibold text-muted outline-none data-hovered:text-navy data-selected:text-navy data-focus-visible:outline-3 data-focus-visible:-outline-offset-3 data-focus-visible:outline-focus'
 
+/** The photo every center's preview opens with; the Explore page fetches it ahead so it shows at once. */
+export const CENTER_PHOTO = '/img/centers/tesda-center.jpg'
+
 function CenterPhoto({ center }: { center: Center }) {
   return (
     <img
-      src="/img/centers/tesda-center.jpg"
+      src={CENTER_PHOTO}
       alt={center.name}
       className="block h-36 w-full object-cover"
     />
@@ -250,27 +253,38 @@ export function CenterPreview({
             ) : (
               <p className="m-0 text-12 leading-[1.5] text-muted">{copy.noTravel}</p>
             )}
-            {/* Directions hand off to Google Maps in a new tab (US-0001 AC3); the drawn route is its own button. */}
-            {point && (
-              <a
-                className={directions}
-                href={googleMapsDirections(point)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={en.training.center.googleMapsHelp}
-              >
-                <Icon name="directions" />
-                {card.directions}
-              </a>
-            )}
-            {point && canRoute && config?.routing_enabled && (
-              <Button
-                className={cx(button({ variant: 'secondary', height: 38, text: 13 }), 'w-full')}
-                onPress={routed ? onHideRoute : onRoute}
-              >
-                <Icon name={routed ? 'close' : 'route'} />
-                {routed ? card.hideRoute : card.route}
-              </Button>
+            {/* Get directions draws the route on the map, animated out to the center, and hides it again. Without the
+                learner's location it hands off to Google Maps in a new tab (US-0001 AC3). */}
+            {point && canRoute && config?.routing_enabled ? (
+              <>
+                <Button className={directions} onPress={routed ? onHideRoute : onRoute}>
+                  <Icon name={routed ? 'close' : 'directions'} />
+                  {routed ? card.hideRoute : card.directions}
+                </Button>
+                <a
+                  className={cx(button({ variant: 'tertiary', text: 13 }), 'self-start')}
+                  href={googleMapsDirections(point)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={en.training.center.googleMapsHelp}
+                >
+                  <Icon name="external" />
+                  {en.training.center.googleMaps}
+                </a>
+              </>
+            ) : (
+              point && (
+                <a
+                  className={directions}
+                  href={googleMapsDirections(point)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={en.training.center.googleMapsHelp}
+                >
+                  <Icon name="directions" />
+                  {card.directions}
+                </a>
+              )
             )}
           </section>
         </TabPanel>

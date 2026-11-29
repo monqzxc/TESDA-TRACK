@@ -1,4 +1,4 @@
-import { CITY_HIGHLIGHT } from '../cityMap.ts'
+import { CITY_HIGHLIGHT, PROVINCE_HIGHLIGHT, type ProvinceShape } from '../cityMap.ts'
 import type {
   ExpressionSpecification,
   LayerSpecification,
@@ -42,6 +42,8 @@ export const SOURCES = {
   heat: 'place-heat',
   /** The selected center's city or municipality, outlined. */
   city: 'center-city',
+  /** The selected center's province: its cities' area and its outer border. */
+  province: 'center-province',
 } as const
 
 export const LAYERS = {
@@ -58,6 +60,8 @@ export const LAYERS = {
   placeLine: 'place-outline-line',
   cityFill: 'center-city-fill',
   cityLine: 'center-city-line',
+  provinceFill: 'center-province-fill',
+  provinceLine: 'center-province-line',
   heat: 'place-heat',
   /** The routes' lines, which pick their travel mode when clicked. */
   routeLines: [
@@ -121,6 +125,8 @@ export interface OverlayData {
   heat?: FeatureCollection<Point>
   /** The selected center's city: a soft fill and a clear border. Empty: nothing selected, or outlines not loaded. */
   city?: FeatureCollection<Polygon | MultiPolygon>
+  /** The selected center's province: a lighter fill and a solid outer border. Empty: nothing selected. */
+  province?: ProvinceShape
 }
 
 const collection = <G extends Point | Polygon | LineString, P>(
@@ -256,6 +262,10 @@ export function overlaySources(data: OverlayData): Record<string, SourceSpecific
     [SOURCES.place]: { type: 'geojson', data: data.place ?? collection() },
     [SOURCES.heat]: { type: 'geojson', data: data.heat ?? collection() },
     [SOURCES.city]: { type: 'geojson', data: data.city ?? collection() },
+    [SOURCES.province]: {
+      type: 'geojson',
+      data: data.province ?? { type: 'FeatureCollection', features: [] },
+    },
     [SOURCES.radius]: { type: 'geojson', data: data.radius },
     // The routing service asks to be credited, with a way to report mistakes in the map it routes on. The credit
     // shows while the route layers do.
@@ -401,6 +411,29 @@ export function overlayLayers(
             1,
             DEMAND_COLORS[3],
           ],
+        },
+      },
+      // The selected center's province: the whole area lightly tinted, with a solid line along its outer edge.
+      {
+        id: LAYERS.provinceFill,
+        type: 'fill',
+        source: SOURCES.province,
+        filter: ['==', '$type', 'Polygon'],
+        paint: {
+          'fill-color': PROVINCE_HIGHLIGHT.color,
+          'fill-opacity': PROVINCE_HIGHLIGHT.fillOpacity,
+        },
+      },
+      {
+        id: LAYERS.provinceLine,
+        type: 'line',
+        source: SOURCES.province,
+        filter: ['==', '$type', 'LineString'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': PROVINCE_HIGHLIGHT.color,
+          'line-width': PROVINCE_HIGHLIGHT.lineWidth,
+          'line-opacity': PROVINCE_HIGHLIGHT.lineOpacity,
         },
       },
       // The selected center's city: lightly tinted with a solid border, so it reads as an area, not as heat.

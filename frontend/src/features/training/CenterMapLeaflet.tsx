@@ -28,7 +28,13 @@ import {
   useMap,
 } from 'react-leaflet'
 import { Icon } from '../../components/Icon.tsx'
-import { CITY_HIGHLIGHT, cityAt, useCityBoundaries } from './cityMap.ts'
+import {
+  CITY_HIGHLIGHT,
+  PROVINCE_HIGHLIGHT,
+  cityAt,
+  provinceOf,
+  useCityBoundaries,
+} from './cityMap.ts'
 import { useCopy } from '../../i18n/copy.ts'
 import { readItem, writeItem } from '../../lib/storage.ts'
 import { cx } from '../../lib/style.ts'
@@ -710,7 +716,7 @@ function WheelZoomOnFocus() {
   return null
 }
 
-/** The selected center's city or municipality, outlined with a soft fill under the pins. */
+/** The selected center's province and city, each outlined with a soft fill under the pins. */
 function CityHighlight({ center }: { center: Center | null }) {
   const cities = useCityBoundaries(center !== null)
   const city = useMemo(
@@ -720,20 +726,41 @@ function CityHighlight({ center }: { center: Center | null }) {
         : null,
     [center, cities.data],
   )
+  const province = useMemo(() => provinceOf(city, cities.data), [city, cities.data])
   if (!city) return null
   return (
-    <GeoJSON
-      key={city.properties.psgc}
-      data={city}
-      interactive={false}
-      style={{
-        color: CITY_HIGHLIGHT.color,
-        weight: CITY_HIGHLIGHT.lineWidth,
-        opacity: CITY_HIGHLIGHT.lineOpacity,
-        fillColor: CITY_HIGHLIGHT.color,
-        fillOpacity: CITY_HIGHLIGHT.fillOpacity,
-      }}
-    />
+    <>
+      <GeoJSON
+        key={`province-${city.properties.psgc}`}
+        data={province}
+        interactive={false}
+        style={(feature) =>
+          feature?.geometry.type === 'MultiPolygon'
+            ? {
+                stroke: false,
+                fillColor: PROVINCE_HIGHLIGHT.color,
+                fillOpacity: PROVINCE_HIGHLIGHT.fillOpacity,
+              }
+            : {
+                color: PROVINCE_HIGHLIGHT.color,
+                weight: PROVINCE_HIGHLIGHT.lineWidth,
+                opacity: PROVINCE_HIGHLIGHT.lineOpacity,
+              }
+        }
+      />
+      <GeoJSON
+        key={city.properties.psgc}
+        data={city}
+        interactive={false}
+        style={{
+          color: CITY_HIGHLIGHT.color,
+          weight: CITY_HIGHLIGHT.lineWidth,
+          opacity: CITY_HIGHLIGHT.lineOpacity,
+          fillColor: CITY_HIGHLIGHT.color,
+          fillOpacity: CITY_HIGHLIGHT.fillOpacity,
+        }}
+      />
+    </>
   )
 }
 

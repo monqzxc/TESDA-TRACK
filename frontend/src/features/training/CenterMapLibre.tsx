@@ -88,7 +88,7 @@ import {
 import { ROUTE_END, addMarkerImage, renderedTargets, type HitTarget } from './maplibre/markers.ts'
 import { chosenMode, routeCorners, routeFeatures, routeLabels } from './maplibre/routing.ts'
 import { partialPath, useRouteDraw } from './routeDraw.ts'
-import { cityAt, useCityBoundaries } from './cityMap.ts'
+import { type City, cityAt, provinceOf, useCityBoundaries } from './cityMap.ts'
 import {
   BASEMAP_SOURCE,
   BUILDING_3D,
@@ -307,6 +307,10 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         : null
     return { type: 'FeatureCollection', features: city ? [city] : [] }
   }, [selectedId, byId, cities.data])
+  const provinceData = useMemo(
+    () => provinceOf((cityData.features[0] as City | undefined) ?? null, cities.data),
+    [cityData, cities.data],
+  )
   const radius = reference && radiusKm && radiusKm > 0 ? radiusKm : null
   const hasRoute = route !== null
   const [toLat, toLng, routeKind] = route
@@ -735,6 +739,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       place: placeData,
       heat: heatData,
       city: cityData,
+      province: provinceData,
     }
     const map = mapRef.current
     if (!ready || !map) return
@@ -750,6 +755,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     update(SOURCES.place, placeData)
     update(SOURCES.heat, heatData)
     update(SOURCES.city, cityData)
+    update(SOURCES.province, provinceData)
     // The route layers, and with them the router's credit, show only while there's a route.
     const visibility = routesData.features.length ? 'visible' : 'none'
     for (const layer of ROUTE_LAYERS) {
@@ -768,6 +774,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     placeData,
     heatData,
     cityData,
+    provinceData,
   ])
 
   // The map stays on the Philippines: it can't be zoomed out past the view that shows the whole country in the part

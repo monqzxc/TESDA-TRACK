@@ -1,5 +1,12 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson'
+import type {
+  Feature,
+  FeatureCollection,
+  MultiLineString,
+  MultiPolygon,
+  Polygon,
+  Position,
+} from 'geojson'
 import cityUrl from './data/philippines-cities.json?url'
 import type { Point } from './centers.ts'
 
@@ -58,4 +65,68 @@ export function cityAt(point: Point | null, boundaries: CityBoundaries | undefin
     if (polygons.some((rings) => inPolygon(x, y, rings))) return city
   }
   return null
+}
+
+/** The province around a selected center's city: a lighter fill with a solid border along the province's edge. */
+export const PROVINCE_HIGHLIGHT = {
+  color: '#1f6feb',
+  fillOpacity: 0.07,
+  lineOpacity: 0.9,
+  lineWidth: 2,
+} as const
+
+export type ProvinceShape = FeatureCollection<MultiPolygon | MultiLineString, { name: string }>
+
+/** A city's province (or Metro Manila district) code: the PSGC with its city and barangay digits dropped. */
+const provinceCode = (psgc: number) => Math.floor(psgc / 100000)
+
+/**
+ * Every city and municipality in the city's province, as one shape: the cities' areas for the fill, and the province's
+ * outer edge for the border. The cities share their borders point for point, so an edge two cities have in common is
+ * inside the province and is dropped; the edges left over are its outline. An independent city with no province is
+ * its own shape.
+ */
+export function provinceOf(
+  city: City | null,
+  boundaries: CityBoundaries | undefined,
+): ProvinceShape {
+  if (!city || !boundaries) return { type: 'FeatureCollection', features: [] }
+  const code = provinceCode(city.properties.psgc)
+  const members = boundaries.features.filter(
+    (feature) => provinceCode(feature.properties.psgc) === code,
+  )
+  const polygons = members.flatMap(({ geometry }) =>
+    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
+  )
+  const key = (p: Position) => `${p[0]},${p[1]}`
+  const edges = new Map<string, { from: Position; to: Position; count: number }>()
+  for (const ring of polygons.flat()) {
+    for (let i = 1; i < ring.length; i++) {
+      const [a, b] = [ring[i - 1], ring[i]]
+      if (key(a) === key(b)) continue
+      const id = key(a) < key(b) ? `${key(a)}|${key(b)}` : `${key(b)}|${key(a)}`
+      const edge = edges.get(id)
+      if (edge) edge.count++
+      else edges.set(id, { from: a, to: b, count: 1 })
+    }
+  }
+  const lines = [...edges.values()]
+    .filter((edge) => edge.count === 1)
+    .map((edge) => [edge.from, edge.to])
+  const name = city.properties.name
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name },
+        geometry: { type: 'MultiPolygon', coordinates: polygons },
+      },
+      {
+        type: 'Feature',
+        properties: { name },
+        geometry: { type: 'MultiLineString', coordinates: lines },
+      },
+    ],
+  }
 }

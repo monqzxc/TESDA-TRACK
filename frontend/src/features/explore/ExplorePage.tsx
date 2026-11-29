@@ -43,7 +43,7 @@ import { MapFilters } from './MapFilters.tsx'
 import { OutlookAnalysis, OutlookBrief } from './OutlookBrief.tsx'
 import { QualificationChips } from './QualificationChips.tsx'
 import { SkillChips, SkillResults, ViewPills } from './SkillResults.tsx'
-import { CenterPreview } from './CenterPreview.tsx'
+import { CENTER_PHOTO, CenterPreview } from './CenterPreview.tsx'
 import { ChatDock, type DockMode } from './ChatDock.tsx'
 import { layoutMode } from './layoutMode.ts'
 import { CenterCard, NearbyPanel, ReachPill, ResultsPanel, TspProfilePanel } from './Panels.tsx'
@@ -181,6 +181,10 @@ function useRouteIntro(routeKey: string | null): IntroPhase {
  * marks and its training and assessment centers pinned over them.
  */
 export default function ExplorePage() {
+  // Fetch the center photo in the background, so a center's preview shows it the moment it opens.
+  useEffect(() => {
+    new Image().src = CENTER_PHOTO
+  }, [])
   // While sharing is on, the "you are here" pin follows the learner; leaving the page stops the browser reporting it.
   useLocationWatch()
   const en = useCopy()

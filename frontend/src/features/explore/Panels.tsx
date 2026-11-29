@@ -2109,28 +2109,38 @@ export function CenterCard({
             </div>
           )}
 
-          {/* Directions hand off to Google Maps, or the phone's map app, in a new tab (US-0001 AC3,
-              QA-2026-11-23-EXP8). The route drawn on this map is its own button under it. */}
-          {point && (
-            <a
-              className={directions}
-              href={googleMapsDirections(point)}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={en.training.center.googleMapsHelp}
-            >
-              <Icon name="directions" />
-              {copy.directions}
-            </a>
-          )}
-          {point && canRoute && config?.routing_enabled && (
-            <Button
-              className={cx(button({ variant: 'secondary', height: 44 }), 'w-full')}
-              onPress={routed ? onHideRoute : onRoute}
-            >
-              <Icon name={routed ? 'close' : 'route'} />
-              {routed ? copy.hideRoute : copy.route}
-            </Button>
+          {/* Get directions draws the route on the map, animated out to the center, and hides it again. Without the
+              learner's location it hands off to Google Maps in a new tab (US-0001 AC3). */}
+          {point && canRoute && config?.routing_enabled ? (
+            <>
+              <Button className={directions} onPress={routed ? onHideRoute : onRoute}>
+                <Icon name={routed ? 'close' : 'directions'} />
+                {routed ? copy.hideRoute : copy.directions}
+              </Button>
+              <a
+                className={cx(button({ variant: 'tertiary', text: 13 }), 'self-start')}
+                href={googleMapsDirections(point)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={en.training.center.googleMapsHelp}
+              >
+                <Icon name="external" />
+                {en.training.center.googleMaps}
+              </a>
+            </>
+          ) : (
+            point && (
+              <a
+                className={directions}
+                href={googleMapsDirections(point)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={en.training.center.googleMapsHelp}
+              >
+                <Icon name="directions" />
+                {copy.directions}
+              </a>
+            )
           )}
 
           {readiness && openPathway && (

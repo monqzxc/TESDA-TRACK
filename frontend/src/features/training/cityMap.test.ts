@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cityAt, type CityBoundaries } from './cityMap.ts'
+import { cityAt, provinceOf, type CityBoundaries } from './cityMap.ts'
 
 const square = (
   name: string,
@@ -48,5 +48,30 @@ describe('cityAt', () => {
     expect(cityAt({ latitude: 10, longitude: 124 }, cities)).toBeNull()
     expect(cityAt({ latitude: 15.5, longitude: 120.5 }, cities)).toBeNull()
     expect(cityAt({ latitude: 15.2, longitude: 120.2 }, undefined)).toBeNull()
+  })
+})
+
+describe('provinceOf', () => {
+  it('fills every city in the province and outlines only its outer edge', async () => {
+    const all = (await import('./data/philippines-cities.json'))
+      .default as unknown as CityBoundaries
+    const sanFernando = cityAt({ latitude: 15.03, longitude: 120.69 }, all)
+    expect(sanFernando?.properties.name).toBe('City of San Fernando')
+    const [area, outline] = provinceOf(sanFernando, all).features
+    expect(area.geometry.type).toBe('MultiPolygon')
+    expect(area.geometry.coordinates.length).toBeGreaterThanOrEqual(21)
+    const cityEdges = all.features
+      .filter((f) => Math.floor(f.properties.psgc / 100000) === 3054)
+      .flatMap((f) =>
+        f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates,
+      )
+      .flat()
+      .reduce((n, ring) => n + ring.length - 1, 0)
+    expect(outline.geometry.coordinates.length).toBeGreaterThan(0)
+    expect(outline.geometry.coordinates.length).toBeLessThan(cityEdges)
+  })
+
+  it('is empty with no city', () => {
+    expect(provinceOf(null, undefined).features).toEqual([])
   })
 })

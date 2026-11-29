@@ -9,7 +9,7 @@ import type { Explore } from './useExplore.ts'
 
 const COOKERY = 'Cookery NC II'
 
-function explore(config: Explore['config'] = {}): Explore {
+function explore(config: Partial<Explore['config']> = {}): Explore {
   return {
     config,
     demandCode: 'COOK',
