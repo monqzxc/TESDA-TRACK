@@ -9,7 +9,7 @@ import { manilaInstitute, REGIONS, weldingProgram } from '../../test/training.ts
 import type { CenterMapProps } from '../training/CenterMapTypes.ts'
 import { useTrainingStore } from '../training/state.ts'
 import ExplorePage from './ExplorePage.tsx'
-import { skillTerms } from './SkillResults.tsx'
+import { bestPicks, skillTerms } from './SkillResults.tsx'
 import { useDemandStore, useExploreStore } from './useExplore.ts'
 
 // The skills list on the Career Map (the default layout): the skills the search was read as, the view pills, the
@@ -185,6 +185,41 @@ describe('skillTerms', () => {
       },
     } as never)
     expect(terms).toEqual(['Cooking', 'Cleaning', 'Cook', 'Dishwashing'])
+  })
+})
+
+// QA-2026-11-29-N6 (US-0011 AC4): the map stars these, so they must be the first of each list.
+describe('bestPicks', () => {
+  const offering = (id: string, kind: string, distanceKm: number) => ({
+    id,
+    kind,
+    name: id,
+    distanceKm,
+    latitude: 14.5,
+    longitude: 121,
+    programs: [{ qualification: WELDING }],
+    accredited: [WELDING.code],
+    schedules: [],
+  })
+  const explore = {
+    matches: [{ qualification: WELDING, score: 80, reason: '' }],
+    centers: [
+      offering('far-training', 'training', 8),
+      offering('near-training', 'training', 2),
+      offering('near-assessment', 'assessment', 3),
+      offering('far-assessment', 'assessment', 9),
+    ],
+    rangeKm: 25,
+    reference: { ...MAKATI, label: 'Makati City', mine: false },
+  }
+
+  it('are the nearest of each kind, the first of each list', () => {
+    const picks = bestPicks(explore as never)
+    expect([picks.training?.id, picks.assessment?.id]).toEqual(['near-training', 'near-assessment'])
+  })
+
+  it('are none without a place to measure from', () => {
+    expect(bestPicks({ ...explore, reference: null } as never)).toEqual({})
   })
 })
 

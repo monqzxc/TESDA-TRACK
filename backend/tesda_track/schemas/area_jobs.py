@@ -30,6 +30,12 @@ class JobArea(BaseModel):
     titles: list[str]
 
 
+class AreaCity(BaseModel):
+    locality: str = Field(description="The city or municipality as the postings name it, with its province")
+    posting_count: int = Field(ge=1)
+    salary_median: int | None = Field(default=None, description="Median monthly salary stated among its records, PHP")
+
+
 class AreaJobs(BaseModel):
     items: list[AreaJob]
     total: int
@@ -43,6 +49,8 @@ class AreaJobs(BaseModel):
     locality: str | None
     localities: list[str]
     areas: list[JobArea]
+    cities: list[AreaCity] = Field(default_factory=list, description=(
+        "With a region filter: the cities its records name, most records first"))
     snapshot_dates: list[date]
     posted_between: list[date]
     ordering: Literal["posting_count", "profile_fit"] = "posting_count"

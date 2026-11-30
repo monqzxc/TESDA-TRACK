@@ -8318,6 +8318,38 @@
         "type": "object",
         "title": "ApplicationReview"
       },
+      "AreaCity": {
+        "properties": {
+          "locality": {
+            "type": "string",
+            "title": "Locality",
+            "description": "The city or municipality as the postings name it, with its province"
+          },
+          "posting_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Posting Count"
+          },
+          "salary_median": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Median",
+            "description": "Median monthly salary stated among its records, PHP"
+          }
+        },
+        "type": "object",
+        "required": [
+          "locality",
+          "posting_count"
+        ],
+        "title": "AreaCity"
+      },
       "AreaJob": {
         "properties": {
           "title": {
@@ -8494,6 +8526,14 @@
             },
             "type": "array",
             "title": "Areas"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/AreaCity"
+            },
+            "type": "array",
+            "title": "Cities",
+            "description": "With a region filter: the cities its records name, most records first"
           },
           "snapshot_dates": {
             "items": {

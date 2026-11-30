@@ -1789,6 +1789,12 @@ export const tl: Record<string, string> = {
   'Dated PhilJobNet records, not live openings or worker headcounts.':
     'May-petsang tala mula sa PhilJobNet, hindi mga bukas na trabaho ngayon o bilang ng manggagawa.',
   '+{0} more': '+{0} pa',
+  'Cities hiring for {0} in {1}': 'Mga lungsod sa {1} na naghahanap ng {0}',
+  'Cities hiring for {0}': 'Mga lungsod na naghahanap ng {0}',
+  '1 posting': '1 posting',
+  'about {0} a month': 'mga {0} kada buwan',
+  'Job postings on PhilJobNet, {0}': 'Mga job posting sa PhilJobNet, {0}',
+  'Job postings on PhilJobNet': 'Mga job posting sa PhilJobNet',
   'Show jobs in {0}': 'Ipakita ang mga trabaho sa {0}',
   'Reviewed occupation links only. National forecasts retain their national coverage; they do not establish demand in a particular city.':
     'Mga nasuring ugnayan sa trabaho lamang. Pambansa ang saklaw ng mga pambansang forecast; hindi nito pinapatunayan ang demand sa isang partikular na lungsod.',

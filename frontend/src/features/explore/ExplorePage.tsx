@@ -50,13 +50,14 @@ import { LocationPrompt } from './LocationPrompt.tsx'
 import { MapFilters } from './MapFilters.tsx'
 import { OutlookAnalysis, OutlookBrief } from './OutlookBrief.tsx'
 import { QualificationChips } from './QualificationChips.tsx'
-import { SkillChips, SkillResults, ViewPills } from './SkillResults.tsx'
+import { SkillChips, SkillResults, ViewPills, useListPicks } from './SkillResults.tsx'
 import { CENTER_PHOTO, CenterPreview } from './CenterPreview.tsx'
 import { ChatDock, type DockMode } from './ChatDock.tsx'
 import { layoutMode } from './layoutMode.ts'
 import { CenterCard, NearbyPanel, ReachPill, ResultsPanel, TspProfilePanel } from './Panels.tsx'
 import { plainIcon, ViewToggles } from './ViewToggles.tsx'
 import { chosenSearch, useDemandStore, useExplore, useExploreStore } from './useExplore.ts'
+import { provinceName } from '../training/provinceName.ts'
 
 // The map comes down with its renderer the first time it's shown, as on Training & Assessment.
 const CenterMap = lazy(() => import('../training/CenterMap.tsx'))
@@ -209,14 +210,21 @@ export default function ExplorePage() {
   const view: View = typed && VIEWS.includes(typed) ? typed : 'all'
   // Region and province filters (QA: US-0014 AC3), in the address like the type.
   const regionFilter = params.get('region')
-  const provinceFilter = params.get('province')
+  const provinceFilter = provinceName(params.get('province'))
   // Scholarships only (?scholarship=1), as on Training & Assessment.
   const scholarshipFilter = params.get('scholarship') === '1'
-  const explore = useExplore(view === 'demand', {
+  const found = useExplore(view === 'demand', {
     region: regionFilter,
     province: provinceFilter,
     scholarship: scholarshipFilter,
   })
+  // The skills list (default), the guided chat layout (?layout=guided) or the classic panel with the guided cards
+  // (?layout=classic), chosen once per visit.
+  const [layout] = useState(() => layoutMode(location.search, import.meta.env.VITE_EXPLORE_LAYOUT))
+  const guided = layout === 'guided'
+  const list = layout === 'list'
+  // Beside the skills list, the map stars the centers it lists first (QA-2026-11-29-N6, US-0011 AC4).
+  const explore = useListPicks(found, list)
   const setFilter = (name: 'region' | 'province' | 'scholarship', value: string | null) =>
     setParams(
       (current) => {
@@ -311,11 +319,6 @@ export default function ExplorePage() {
   const selectedCode = arrival?.exploreCenter?.code ?? null
   // Which way the panel last moved: a center slides in from the right, and the list comes back from the left.
   const [motion, setMotion] = useState<'forward' | 'back' | null>(null)
-  // The skills list (default), the guided chat layout (?layout=guided) or the classic panel with the guided cards
-  // (?layout=classic), chosen once per visit.
-  const [layout] = useState(() => layoutMode(location.search, import.meta.env.VITE_EXPLORE_LAYOUT))
-  const guided = layout === 'guided'
-  const list = layout === 'list'
   const [dockMode, setDockMode] = useState<DockMode>('docked')
   const [dockHeight, setDockHeight] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
@@ -619,6 +622,7 @@ export default function ExplorePage() {
         onQualification={chooseQualification}
         centers={explore.allCenters}
         onCenter={openCenter}
+        reference={explore.reference}
         icon={variant === 'float'}
         className={
           variant === 'float'
@@ -956,7 +960,8 @@ export default function ExplorePage() {
         <div
           className="intro-piece absolute right-3.5 z-[1000] [--intro-order:3]"
           style={{
-            top: 14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0),
+            top:
+              14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0),
           }}
         >
           <ViewToggles view={view} onView={changeView} />

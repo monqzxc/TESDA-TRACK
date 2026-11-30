@@ -21,7 +21,7 @@ from tesda_track.models.labor_market import (
     LaborMarketMapping as Mapping,
 )
 from tesda_track.schemas.area_jobs import (
-    AreaJob, AreaJobs, JobArea, JobPosting, JobPostingDetail, JobPostings, PostingQualification,
+    AreaCity, AreaJob, AreaJobs, JobArea, JobPosting, JobPostingDetail, JobPostings, PostingQualification,
 )
 from tesda_track.services.demand_evidence import _employer, _posted_on
 from tesda_track.services import provinces
@@ -91,6 +91,7 @@ def summarize(rows, regions, *, region_code=None, locality=None, limit=30, offse
         items=jobs[offset:offset + limit], total=len(jobs), posting_count=len(selected),
         employer_count=len({name for r in selected if (name := _employer(r.provenance))}),
         region_code=region_code, province=province, locality=locality, localities=localities, areas=areas,
+        cities=_cities(selected) if region_code else [],
         limit=limit, offset=offset, snapshot_dates=dates,
         posted_between=[posted[0], posted[-1]] if posted else [],
         ordering="profile_fit" if fit is not None else "posting_count",
@@ -98,6 +99,18 @@ def summarize(rows, regions, *, region_code=None, locality=None, limit=30, offse
         **({"limitations": [*AreaJobs.model_fields["limitations"].default_factory(), PERSONALIZED]}
            if fit is not None else {}),
     )
+
+
+def _cities(records) -> list[AreaCity]:
+    """The cities the records name, most records first (US-0026). Records without a city are left out."""
+    groups = defaultdict(list)
+    for record in records:
+        if locality := _text(record.locality):
+            groups[locality].append(record)
+    cities = [AreaCity(locality=locality, posting_count=len(entries),
+                       salary_median=_salary_range(entries).get("salary_median"))
+              for locality, entries in groups.items()]
+    return sorted(cities, key=lambda city: (-city.posting_count, city.locality.casefold()))
 
 
 def _personal(entries, fit: "ProfileFit", links: dict[int, list[tuple[str, str]]]) -> dict:
