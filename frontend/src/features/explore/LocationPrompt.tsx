@@ -4,7 +4,7 @@ import { ModalDialog } from '../../components/ModalDialog.tsx'
 import { useCopy } from '../../i18n/copy.ts'
 import { cx } from '../../lib/style.ts'
 import { button } from '../../styles/buttons.ts'
-import { useTrainingStore } from '../training/state.ts'
+import { keepsLocationOff, useTrainingStore } from '../training/state.ts'
 
 const ASKED_KEY = 'track.explore.locationAsked'
 
@@ -38,7 +38,8 @@ async function permissionState(): Promise<PermissionState | null> {
  * On every visit to /explore, the location switch starts on when the browser already allows it: the location is
  * looked up straight away, with no question. When it isn't allowed yet, asks "Open Location?"; Yes turns the switch
  * on (and the browser asks for permission), No leaves it off for this visit. A browser that has blocked the site
- * isn't asked: the switch explains that when pressed.
+ * isn't asked: the switch explains that when pressed. Nor is a learner who turned sharing off in this tab, or typed a
+ * place instead, so a refresh leaves their choice alone (US-0005 AC4).
  *
  * `waiting`: a signed-in learner's TSP profile is still loading, so nothing happens until it's known. `skip`: the
  * profile gives a home area, which is used as the search location instead (US-0004): no question and no device
@@ -57,10 +58,13 @@ export function LocationPrompt({
   useEffect(() => {
     if (waiting || skip) return
     let cancelled = false
-    const { useLocation, location } = useTrainingStore.getState()
-    if (useLocation || location || !('geolocation' in navigator)) return
+    const opened = useTrainingStore.getState()
+    if (opened.useLocation || opened.location || !('geolocation' in navigator)) return
+    // A refresh keeps the learner's choice: sharing they turned off, or a place they typed instead, isn't undone.
+    if (keepsLocationOff(opened)) return
     void permissionState().then((state) => {
-      if (cancelled || useTrainingStore.getState().useLocation) return
+      const now = useTrainingStore.getState()
+      if (cancelled || now.useLocation || keepsLocationOff(now)) return
       // Granted, or a browser that can't report it but was told yes last time: turn it on without asking.
       if (state === 'granted' || (state === null && lastAnswer() === 'yes')) {
         useTrainingStore.getState().locate({ quietly: true })

@@ -54,6 +54,12 @@ export interface LivePoint extends Point {
 interface TrainingState {
   /** The learner asked to use their location, or the page did when it opened. */
   useLocation: boolean
+  /**
+   * What sharing was last set to in this tab, kept across a refresh (US-0005 AC4): off stays off until the learner
+   * turns it on. Null before either, or when the browser couldn't give a location. Only the choice is kept, never
+   * where the learner is.
+   */
+  sharing: 'on' | 'off' | null
   /** The page has asked for the location on its own during this visit, which it does only once. */
   askedOnOpen: boolean
   /**
@@ -200,6 +206,7 @@ function watchLocation(quietly: boolean) {
       stopWatch()
       set({
         useLocation: false,
+        sharing: null,
         location: null,
         livePoint: null,
         locating: false,
@@ -228,10 +235,22 @@ export function useLocationWatch() {
   }, [])
 }
 
+/**
+ * Whether a page opening must leave the location off: the learner turned sharing off in this tab, or measures from a
+ * place they typed without sharing (QA-2026-11-28-NEW1). Their own press on the switch still turns it on.
+ */
+export function keepsLocationOff({
+  sharing,
+  placeText,
+}: Pick<TrainingState, 'sharing' | 'placeText'>): boolean {
+  return sharing === 'off' || (sharing !== 'on' && placeText.trim() !== '')
+}
+
 export const useTrainingStore = create<TrainingState>()(
   persist(
     (set, get) => ({
       useLocation: false,
+      sharing: null,
       askedOnOpen: false,
       location: null,
       livePoint: null,
@@ -251,6 +270,7 @@ export const useTrainingStore = create<TrainingState>()(
         // Routes start at the learner's location, so they go with it.
         set({
           useLocation: false,
+          sharing: 'off',
           location: null,
           livePoint: null,
           locating: false,
@@ -260,7 +280,7 @@ export const useTrainingStore = create<TrainingState>()(
       },
       locateOnOpen: () => {
         const state = get()
-        if (state.askedOnOpen || state.useLocation) return
+        if (state.askedOnOpen || state.useLocation || keepsLocationOff(state)) return
         set({ askedOnOpen: true })
         // A browser that can't share a location is told so only when the learner asks.
         if ('geolocation' in navigator) state.locate({ quietly: true })
@@ -282,7 +302,7 @@ export const useTrainingStore = create<TrainingState>()(
           })
           return
         }
-        set({ useLocation: true, locating: true, locationError: null })
+        set({ useLocation: true, sharing: 'on', locating: true, locationError: null })
         watchLocation(quietly)
       },
       resumeWatch: () => {
@@ -314,8 +334,8 @@ export const useTrainingStore = create<TrainingState>()(
       name: PLACE_KEY,
       storage: createJSONStorage(() => sessionStore),
       version: 1,
-      // Only the typed place and its point: the location is never saved.
-      partialize: ({ placeText, placePoint }) => ({ placeText, placePoint }),
+      // Only the typed place, its point and whether sharing is on: the location itself is never saved.
+      partialize: ({ placeText, placePoint, sharing }) => ({ placeText, placePoint, sharing }),
     },
   ),
 )
