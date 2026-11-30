@@ -8,6 +8,13 @@
 
    Surfaces sit one tone step apart (page, surface, panel), with nothing drawn between them. Running text is set
    in --home-body, a step off the ink, and only notes are --home-muted. */
+/* Section links and router hash restoration use the document's scrolling element. Keep this scoped to Home. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-page) {
+    scroll-behavior: smooth;
+  }
+}
+
 .home-tokens {
   --home-page: #f5f7fb; /* the app's page color */
   --home-surface: #ffffff;

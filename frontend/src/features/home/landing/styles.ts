@@ -5,6 +5,9 @@ export const wrap = 'mx-auto w-full max-w-[1440px] px-[clamp(1.5rem,8.334vw,7.5r
 
 export const section = 'py-[clamp(4rem,8.334vw,7.5rem)]'
 
+export const landingNavLink =
+  'inline-flex min-h-11 items-center rounded-full px-3 py-2 text-14 font-normal text-(--l-ink) no-underline transition-[background-color,color,box-shadow] duration-200 hover:bg-(--l-navy-soft) hover:text-(--l-navy) hover:shadow-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none'
+
 export const kicker =
   'text-12 leading-4 font-semibold tracking-[0.08em] text-[#123e80] dark:text-[#a9caff] uppercase'
 
