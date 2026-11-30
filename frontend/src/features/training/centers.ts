@@ -3,6 +3,7 @@ import type { components } from '../../api/schema.d.ts'
 import { getCopy } from '../../i18n/copy.ts'
 import type { Provenance } from '../../components/DataProvenance.tsx'
 import type { CenterKind, SortOrder } from './address.ts'
+import { provinceName } from './provinceName.ts'
 
 // Training and assessment centers: joins the API's sites with their listings, then filters, measures and sorts
 // them. Plain functions, ported from classic/centers.py with its tests, so the finder's rules are tested directly.
@@ -85,7 +86,7 @@ function centerFor(kind: CenterKind, site: Site, regions: ReadonlyMap<string, Re
     provenance: site.provenance,
     regionCode,
     region: (regionCode && regions.get(regionCode)?.name) || regionCode || '',
-    province: full('province'),
+    province: provinceName(full('province')),
     city: site.city ?? null,
     address: full('address'),
     latitude,
