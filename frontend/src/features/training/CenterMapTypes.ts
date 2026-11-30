@@ -19,6 +19,12 @@ export interface CenterMapProps {
    * list that loaded and has none. The page shows the error and its retry button.
    */
   centersUnavailable?: boolean
+  /**
+   * Set by a page that says "no results" in its own list (Explore): while true and nothing is pinned yet, the map
+   * shows a centered loader over a blurred map; once loaded with nothing to pin, it says nothing. Left unset, the
+   * map keeps its "No centers match" note.
+   */
+  centersLoading?: boolean
   /** Regional posting totals joined to boundary polygons by region code. */
   demandAreas?: readonly DemandMapArea[]
   demandRegion?: string | null

@@ -1,5 +1,6 @@
 import 'leaflet/dist/leaflet.css'
 // After leaflet.css, which it styles over.
+import { Spinner } from '../../components/Spinner.tsx'
 import './center-map.css'
 import './demand-map.css'
 import L from 'leaflet'
@@ -222,13 +223,20 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
   // One qualification's supply and demand: the regions carry their balance, and its centers are pinned over them.
   const outlook = Boolean(props.demandAreas?.some((area) => area.balance))
   const statusText = typeof status === 'string' ? copy[status] : status?.message
+  const loadingCenters =
+    Boolean(props.centersLoading) &&
+    !points.length &&
+    !props.demandAreas &&
+    !props.centersUnavailable
   const shownStatus =
     locating && props.locatingNotice !== false
       ? en.training.filters.locating
       : !points.length && !props.demandAreas
         ? props.centersUnavailable
           ? copy.unavailable
-          : copy.none
+          : props.centersLoading === undefined
+            ? copy.none
+            : null
         : statusText
 
   return (
@@ -320,6 +328,20 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
         <GoToMine ask={locateAsk} reference={props.reference} locating={locating} inset={inset} />
       </MapContainer>
 
+      {loadingCenters && (
+        // Centers on their way (Explore): a loader in the middle, the map softly blurred behind it. Hidden from screen
+        // readers: the list announces the same loading.
+        <div
+          className="pointer-events-none absolute inset-0 z-810 grid place-items-center bg-surface/35 pl-[var(--map-overlay-inset,0px)] backdrop-blur-[3px] motion-safe:animate-fade-in"
+          aria-hidden="true"
+        >
+          <span className="flex flex-col items-center gap-2.5 rounded-14 bg-glass px-5 py-4 text-13 font-semibold text-muted shadow-[0_6px_20px_-4px_rgb(var(--track-shadow-rgb)/0.18)]">
+            <Spinner className="size-7 border-[3px] text-blue" />
+            {copy.loadingCenters}
+          </span>
+        </div>
+      )}
+
       {shownStatus && (
         <p
           ref={statusRef}
@@ -388,7 +410,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
         </Popover>
       </MenuTrigger>
       <div
-        className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px]"
+        className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px] [[data-legend-hidden]_&]:hidden"
         aria-hidden={props.demandAreas ? undefined : true}
       >
         {props.demandAreas ? (

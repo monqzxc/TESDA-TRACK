@@ -1,5 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 // After maplibre-gl.css, which it styles over.
+import { Spinner } from '../../components/Spinner.tsx'
 import './center-map-maplibre.css'
 import './demand-map.css'
 import { useQuery } from '@tanstack/react-query'
@@ -1299,13 +1300,17 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
   const together = popup?.type === 'together' ? popup.ids.flatMap((id) => byId.get(id) ?? []) : []
   const statusText = typeof status === 'string' ? copy[status] : status?.message
   const coverageText = threeD && coverage ? copy.threeDNotes[coverage] : null
+  const loadingCenters =
+    Boolean(props.centersLoading) && !points.length && !demandAreas && !props.centersUnavailable
   const shownStatus =
     locating && props.locatingNotice !== false
       ? en.training.filters.locating
       : !points.length && !demandAreas
         ? props.centersUnavailable
           ? copy.unavailable
-          : copy.none
+          : props.centersLoading === undefined
+            ? copy.none
+            : null
         : (statusText ?? coverageText)
 
   const zoomBy = (delta: number) => {
@@ -1456,6 +1461,20 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         popupNode,
       )}
 
+      {loadingCenters && (
+        // Centers on their way (Explore): a loader in the middle, the map softly blurred behind it. Hidden from screen
+        // readers: the list announces the same loading.
+        <div
+          className="pointer-events-none absolute inset-0 z-850 grid place-items-center bg-surface/35 pl-[var(--map-overlay-inset,0px)] backdrop-blur-[3px] motion-safe:animate-fade-in"
+          aria-hidden="true"
+        >
+          <span className="flex flex-col items-center gap-2.5 rounded-14 bg-glass px-5 py-4 text-13 font-semibold text-muted shadow-[0_6px_20px_-4px_rgb(var(--track-shadow-rgb)/0.18)]">
+            <Spinner className="size-7 border-[3px] text-blue" />
+            {copy.loadingCenters}
+          </span>
+        </div>
+      )}
+
       {shownStatus && (
         <p
           ref={statusRef}
@@ -1564,7 +1583,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         {threeD && <NorthButton mapRef={mapRef} ready={ready} reducedMotion={reducedMotion} />}
       </div>
 
-      <div className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6]">
+      <div className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6] [[data-legend-hidden]_&]:hidden">
         {logo && (
           // MapTiler's free plan asks maps that use it to show its logo.
           <a

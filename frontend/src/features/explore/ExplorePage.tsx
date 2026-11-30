@@ -392,7 +392,14 @@ export default function ExplorePage() {
       rangeKm: explore.rangeKm,
       searched: Boolean(search),
     }),
-    [explore.ranked, explore.demandCode, explore.focusName, explore.allCenters, explore.rangeKm, search],
+    [
+      explore.ranked,
+      explore.demandCode,
+      explore.focusName,
+      explore.allCenters,
+      explore.rangeKm,
+      search,
+    ],
   )
   // With a search, the pins are the centers listing a matched qualification; without one, every center. "Listing"
   // is the results panel's own test (offers), so a center accredited to assess a qualification without a dated
@@ -852,6 +859,7 @@ export default function ExplorePage() {
               // While a route is drawn, only its center stays on the map.
               centers={route && selected ? [selected] : pins}
               centersUnavailable={explore.failed}
+              centersLoading={explore.loading}
               demandAreas={demandAreas}
               demandRegion={explore.demandRegion}
               demandOverview={explore.relocate}
@@ -971,7 +979,8 @@ export default function ExplorePage() {
         <div
           className="intro-piece absolute right-3.5 z-[1000] [--intro-order:3]"
           style={{
-            top: 14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0),
+            top:
+              14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0),
           }}
         >
           <ViewToggles view={view} onView={changeView} />
