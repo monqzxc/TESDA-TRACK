@@ -2678,7 +2678,8 @@ export const en = {
       errors: {
         denied:
           'Location is blocked in your browser. Type a city instead, or allow location and try again.',
-        unavailable: 'We couldn’t get your location. Type a city instead, or try again.',
+        unavailable:
+          'We couldn’t get your location. Check that Location Services is on for this browser in your device settings, then try again, or type a city instead.',
         unsupported: 'This browser can’t share a location. Type a city instead.',
         insecure:
           'Your browser shares a location only with secure (HTTPS) pages. Type a city instead.',

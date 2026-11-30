@@ -17,6 +17,15 @@ const watchPosition = vi.fn((success: Success, failure: Failure, options?: Posit
   return 7
 })
 const clearWatch = vi.fn()
+let retryReport: Success
+let retryFail: Failure
+const getCurrentPosition = vi.fn(
+  (success: Success, failure: Failure, options?: PositionOptions) => {
+    void options
+    retryReport = success
+    retryFail = failure
+  },
+)
 
 const at = (latitude: number, longitude: number, accuracy = 30) =>
   report({ coords: { latitude, longitude, accuracy } } as GeolocationPosition)
@@ -26,9 +35,10 @@ const timedOut = { code: 3, PERMISSION_DENIED: 1, TIMEOUT: 3 } as GeolocationPos
 beforeEach(() => {
   watchPosition.mockClear()
   clearWatch.mockClear()
+  getCurrentPosition.mockClear()
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
-    value: { watchPosition, clearWatch },
+    value: { watchPosition, clearWatch, getCurrentPosition },
   })
   useTrainingStore.setState({
     useLocation: false,
@@ -119,9 +129,63 @@ describe('the learner’s location', () => {
       locationError: 'denied',
     })
 
+    // A refusal isn't asked again.
+    expect(getCurrentPosition).not.toHaveBeenCalled()
+
+    // No answer is asked once more, longer, before it's given up on.
     useTrainingStore.getState().locate()
     fail(timedOut)
-    expect(useTrainingStore.getState().locationError).toBe('unavailable')
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ timeout: 10_000 })
+    expect(useTrainingStore.getState()).toMatchObject({ useLocation: true, locationError: null })
+    retryFail(timedOut)
+    expect(useTrainingStore.getState()).toMatchObject({
+      useLocation: false,
+      locationError: 'unavailable',
+    })
+  })
+
+  it('stops “Finding your location” when the browser never answers at all', () => {
+    vi.useFakeTimers()
+    try {
+      useTrainingStore.getState().setUseLocation(true)
+      expect(useTrainingStore.getState()).toMatchObject({ useLocation: true, locating: true })
+      vi.advanceTimersByTime(25_000)
+      expect(useTrainingStore.getState()).toMatchObject({
+        useLocation: false,
+        locating: false,
+        locationError: 'unavailable',
+      })
+      expect(clearWatch).toHaveBeenCalledWith(7)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the location when it arrives before the give-up time', () => {
+    vi.useFakeTimers()
+    try {
+      useTrainingStore.getState().setUseLocation(true)
+      at(14.55471, 121.02441)
+      vi.advanceTimersByTime(60_000)
+      expect(useTrainingStore.getState()).toMatchObject({ useLocation: true, locationError: null })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('turns the location on when the second, longer ask gets an answer', () => {
+    useTrainingStore.getState().setUseLocation(true)
+    fail(timedOut)
+    retryReport({
+      coords: { latitude: 14.55471, longitude: 121.02441, accuracy: 40 },
+    } as GeolocationPosition)
+    expect(useTrainingStore.getState()).toMatchObject({
+      useLocation: true,
+      locating: false,
+      locationError: null,
+      location: { latitude: 14.555, longitude: 121.024 },
+    })
   })
 
   it('says HTTPS is needed on a plain-HTTP page, without asking the browser', () => {

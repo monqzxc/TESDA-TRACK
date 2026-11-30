@@ -124,11 +124,14 @@ let watch: {
   ended: boolean
   quietly: boolean
   last: Point | null
+  /** Gives up when the browser never answers at all (see GIVE_UP_MS). */
+  giveUp: ReturnType<typeof setTimeout> | null
 } | null = null
 
 function stopWatch() {
   if (!watch) return
   watch.ended = true
+  if (watch.giveUp !== null) clearTimeout(watch.giveUp)
   if (watch.id !== null) navigator.geolocation?.clearWatch(watch.id)
   watch = null
 }
@@ -139,82 +142,123 @@ function accuracyChanged(before: number | null, after: number | null) {
   return Math.max(before, after) / Math.min(before, after) >= 2
 }
 
+/** The second, more patient ask when the first gets no answer: a 10-minute-old fix is fine for a pin rounded to ~100 m. */
+const RETRY_OPTIONS: PositionOptions = {
+  enableHighAccuracy: false,
+  maximumAge: 600_000,
+  timeout: 10_000,
+}
+
+/**
+ * The browser's own `timeout` doesn't count the time it waits on its permission prompt or the device (a Mac whose
+ * Location Services is off for the browser may never answer): past this, with no location yet, sharing is turned off
+ * and the learner told, instead of "Finding your approximate location…" forever.
+ */
+const GIVE_UP_MS = 25_000
+
 /**
  * Starts (or restarts) the browser's watch on the location. The first answer turns the location on; later ones move
  * it only past MOVE_M. Asked `quietly`, a refusal turns the location off without saying why.
  */
 function watchLocation(quietly: boolean) {
   stopWatch()
-  const current: NonNullable<typeof watch> = { id: null, ended: false, quietly, last: null }
+  const current: NonNullable<typeof watch> = {
+    id: null,
+    ended: false,
+    quietly,
+    last: null,
+    giveUp: null,
+  }
   watch = current
   const { getState: get, setState: set } = useTrainingStore
-  const id = navigator.geolocation.watchPosition(
-    (position) => {
-      // An old watch, or the location was turned off while the browser was asking: the answer isn't used.
-      if (watch !== current) return
-      if (!get().useLocation) {
-        stopWatch()
-        return
-      }
-      const { latitude, longitude, accuracy } = position.coords
-      const live: LivePoint = {
-        latitude: roundPin(latitude),
-        longitude: roundPin(longitude),
-        accuracyM: Number.isFinite(accuracy) && accuracy > 0 ? Math.round(accuracy) : null,
-      }
-      const state = get()
-      const before = state.livePoint
-      const moved =
-        !before ||
-        !current.last ||
-        distanceKm(current.last, { latitude, longitude }) * 1000 > MOVE_M
-      if (moved) current.last = { latitude, longitude }
-      if (!moved && !accuracyChanged(before.accuracyM, live.accuracyM)) {
-        if (state.locating) set({ locating: false })
-        return
-      }
-      const location = { latitude: round(latitude), longitude: round(longitude) }
-      const same =
-        state.location?.latitude === location.latitude &&
-        state.location.longitude === location.longitude
-      set({
-        locating: false,
-        livePoint: moved ? live : { ...before, accuracyM: live.accuracyM },
-        // The rounded location keeps its identity when it hasn't changed, so what's worked out from it isn't asked
-        // again.
-        ...(same ? {} : { location }),
-      })
-    },
-    (error) => {
-      if (watch !== current) return
-      // Turned off while the browser was asking (Show all centers instead): there's nothing to explain.
-      if (!get().useLocation) {
-        stopWatch()
-        return
-      }
-      // A later lookup that times out keeps the last location; only a refusal turns it off.
-      if (get().location && error.code !== error.PERMISSION_DENIED) {
-        if (get().locating) set({ locating: false })
-        return
-      }
+  const onFix = (position: GeolocationPosition) => {
+    // An old watch, or the location was turned off while the browser was asking: the answer isn't used.
+    if (watch !== current) return
+    if (current.giveUp !== null) {
+      clearTimeout(current.giveUp)
+      current.giveUp = null
+    }
+    if (!get().useLocation) {
       stopWatch()
-      set({
-        useLocation: false,
-        location: null,
-        livePoint: null,
-        locating: false,
-        locationError: current.quietly
-          ? null
-          : error.code === error.PERMISSION_DENIED
-            ? 'denied'
-            : 'unavailable',
-      })
-    },
+      return
+    }
+    const { latitude, longitude, accuracy } = position.coords
+    const live: LivePoint = {
+      latitude: roundPin(latitude),
+      longitude: roundPin(longitude),
+      accuracyM: Number.isFinite(accuracy) && accuracy > 0 ? Math.round(accuracy) : null,
+    }
+    const state = get()
+    const before = state.livePoint
+    const moved =
+      !before || !current.last || distanceKm(current.last, { latitude, longitude }) * 1000 > MOVE_M
+    if (moved) current.last = { latitude, longitude }
+    if (!moved && !accuracyChanged(before.accuracyM, live.accuracyM)) {
+      if (state.locating) set({ locating: false })
+      return
+    }
+    const location = { latitude: round(latitude), longitude: round(longitude) }
+    const same =
+      state.location?.latitude === location.latitude &&
+      state.location.longitude === location.longitude
+    set({
+      locating: false,
+      livePoint: moved ? live : { ...before, accuracyM: live.accuracyM },
+      // The rounded location keeps its identity when it hasn't changed, so what's worked out from it isn't asked
+      // again.
+      ...(same ? {} : { location }),
+    })
+  }
+  const onError = (error: GeolocationPositionError, retried = false) => {
+    if (watch !== current) return
+    // Turned off while the browser was asking (Show all centers instead): there's nothing to explain.
+    if (!get().useLocation) {
+      stopWatch()
+      return
+    }
+    // A later lookup that times out keeps the last location; only a refusal turns it off.
+    if (get().location && error.code !== error.PERMISSION_DENIED) {
+      if (get().locating) set({ locating: false })
+      return
+    }
+    // No first fix yet and the browser only timed out or had no answer (a slow Wi-Fi fix, a waking laptop): ask
+    // once more, longer, and accept a recent cached answer, before turning sharing off.
+    if (!retried && error.code !== error.PERMISSION_DENIED) {
+      navigator.geolocation.getCurrentPosition(
+        onFix,
+        (again) => onError(again, true),
+        RETRY_OPTIONS,
+      )
+      return
+    }
+    stopWatch()
+    set({
+      useLocation: false,
+      location: null,
+      livePoint: null,
+      locating: false,
+      locationError: current.quietly
+        ? null
+        : error.code === error.PERMISSION_DENIED
+          ? 'denied'
+          : 'unavailable',
+    })
+  }
+  const id = navigator.geolocation.watchPosition(
+    onFix,
+    (error) => onError(error),
     // A fresher first answer than the one-off lookup took (5 minutes), so the pin isn't where the learner was.
     { enableHighAccuracy: false, maximumAge: 30_000, timeout: 10_000 },
   )
   if (current.ended) navigator.geolocation.clearWatch(id)
-  else current.id = id
+  else {
+    current.id = id
+    current.giveUp = setTimeout(() => {
+      current.giveUp = null
+      if (watch !== current || get().location) return
+      onError({ code: 3, PERMISSION_DENIED: 1, TIMEOUT: 3 } as GeolocationPositionError, true)
+    }, GIVE_UP_MS)
+  }
 }
 
 /**

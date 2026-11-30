@@ -1709,8 +1709,8 @@ export const tl: Record<string, string> = {
     'Ibahagi ang lokasyon mo o mag-type ng lugar na pagsusukatan.',
   'Location is blocked in your browser. Type a city instead, or allow location and try again.':
     'Naka-block ang lokasyon sa browser mo. Mag-type na lang ng lungsod, o payagan ang lokasyon at subukang muli.',
-  'We couldn’t get your location. Type a city instead, or try again.':
-    'Hindi namin makuha ang lokasyon mo. Mag-type na lang ng lungsod, o subukang muli.',
+  'We couldn’t get your location. Check that Location Services is on for this browser in your device settings, then try again, or type a city instead.':
+    'Hindi namin makuha ang lokasyon mo. Tiyaking naka-on ang Location Services para sa browser na ito sa settings ng device mo, saka subukang muli, o mag-type na lang ng lungsod.',
   'This browser can’t share a location. Type a city instead.':
     'Hindi makapagbahagi ng lokasyon ang browser na ito. Mag-type na lang ng lungsod.',
   'Your browser shares a location only with secure (HTTPS) pages. Type a city instead.':
