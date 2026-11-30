@@ -299,9 +299,25 @@ function compare(a: readonly number[], b: readonly number[]): number {
   return 0
 }
 
-/** The region whose center is nearest the point: where demand evidence is looked up. */
-export function nearestRegion(point: Point | null, regions: readonly Region[]): Region | null {
+/**
+ * The region the point is in: where demand evidence is looked up. Region centers alone mislabel border towns
+ * (Carranglan, Nueva Ecija sits nearer CAR's center than Region III's), so the region is that of the nearest training
+ * center, which lies in a real region. Only without a center that names one is it the region whose center is nearest.
+ */
+export function nearestRegion(
+  point: Point | null,
+  regions: readonly Region[],
+  centers: readonly Center[] = [],
+): Region | null {
   if (!point || !regions.length) return null
+  let nearest: { code: string; km: number } | null = null
+  for (const center of centers) {
+    if (!center.regionCode || center.latitude === null || center.longitude === null) continue
+    const km = distanceKm(point, { latitude: center.latitude, longitude: center.longitude })
+    if (!nearest || km < nearest.km) nearest = { code: center.regionCode, km }
+  }
+  const byCenter = nearest && regions.find((region) => region.code === nearest.code)
+  if (byCenter) return byCenter
   return regions.reduce((best, region) =>
     distanceKm(point, region) < distanceKm(point, best) ? region : best,
   )

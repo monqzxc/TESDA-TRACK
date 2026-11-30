@@ -92,5 +92,6 @@ export function routeLabel(route: {
   duration_min: number
   distance_km: number
 }): string {
-  return `${route.mode === 'plane' ? '~' : ''}${travelTime(route.duration_min)} · ${kilometres(route.distance_km)}`
+  // Approximate for every mode: routes start from the learner's location rounded to about 100 m.
+  return `~${travelTime(route.duration_min)} · ${kilometres(route.distance_km)}`
 }

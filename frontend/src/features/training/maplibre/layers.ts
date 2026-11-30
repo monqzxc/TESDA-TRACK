@@ -1,3 +1,4 @@
+import { CITY_HIGHLIGHT, PROVINCE_HIGHLIGHT, type ProvinceShape } from '../cityMap.ts'
 import type {
   ExpressionSpecification,
   LayerSpecification,
@@ -39,6 +40,10 @@ export const SOURCES = {
   place: 'place-outline',
   /** Where the picked place's centers cluster, as heat. */
   heat: 'place-heat',
+  /** The selected center's city or municipality, outlined. */
+  city: 'center-city',
+  /** The selected center's province: its cities' area and its outer border. */
+  province: 'center-province',
 } as const
 
 export const LAYERS = {
@@ -53,6 +58,10 @@ export const LAYERS = {
   demandFill: 'regional-demand-fill',
   demandLine: 'regional-demand-line',
   placeLine: 'place-outline-line',
+  cityFill: 'center-city-fill',
+  cityLine: 'center-city-line',
+  provinceFill: 'center-province-fill',
+  provinceLine: 'center-province-line',
   heat: 'place-heat',
   /** The routes' lines, which pick their travel mode when clicked. */
   routeLines: [
@@ -114,6 +123,10 @@ export interface OverlayData {
   place?: FeatureCollection<Polygon | MultiPolygon>
   /** The picked place's centers, drawn as heat. Empty: no heat. */
   heat?: FeatureCollection<Point>
+  /** The selected center's city: a soft fill and a clear border. Empty: nothing selected, or outlines not loaded. */
+  city?: FeatureCollection<Polygon | MultiPolygon>
+  /** The selected center's province: a lighter fill and a solid outer border. Empty: nothing selected. */
+  province?: ProvinceShape
 }
 
 const collection = <G extends Point | Polygon | LineString, P>(
@@ -248,6 +261,11 @@ export function overlaySources(data: OverlayData): Record<string, SourceSpecific
     },
     [SOURCES.place]: { type: 'geojson', data: data.place ?? collection() },
     [SOURCES.heat]: { type: 'geojson', data: data.heat ?? collection() },
+    [SOURCES.city]: { type: 'geojson', data: data.city ?? collection() },
+    [SOURCES.province]: {
+      type: 'geojson',
+      data: data.province ?? { type: 'FeatureCollection', features: [] },
+    },
     [SOURCES.radius]: { type: 'geojson', data: data.radius },
     // The routing service asks to be credited, with a way to report mistakes in the map it routes on. The credit
     // shows while the route layers do.
@@ -319,9 +337,11 @@ function routeLayers(visible: boolean): LayerSpecification[] {
       layout: { 'line-cap': 'round', visibility },
       paint: {
         'line-color': BLUE,
-        'line-width': 3,
-        'line-opacity': 0.8,
-        'line-dasharray': [0.1, 2.4],
+        // Plain to see: the route starts up to about 100 m from the learner (their location is rounded before it's
+        // routed), and this joins them to it.
+        'line-width': 4,
+        'line-opacity': 0.9,
+        'line-dasharray': [1.5, 1.5],
       },
     },
     // The chosen route last, so it's drawn on top.
@@ -393,6 +413,46 @@ export function overlayLayers(
             1,
             DEMAND_COLORS[3],
           ],
+        },
+      },
+      // The selected center's province: the whole area lightly tinted, with a solid line along its outer edge.
+      {
+        id: LAYERS.provinceFill,
+        type: 'fill',
+        source: SOURCES.province,
+        filter: ['==', '$type', 'Polygon'],
+        paint: {
+          'fill-color': PROVINCE_HIGHLIGHT.color,
+          'fill-opacity': PROVINCE_HIGHLIGHT.fillOpacity,
+        },
+      },
+      {
+        id: LAYERS.provinceLine,
+        type: 'line',
+        source: SOURCES.province,
+        filter: ['==', '$type', 'LineString'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': PROVINCE_HIGHLIGHT.color,
+          'line-width': PROVINCE_HIGHLIGHT.lineWidth,
+          'line-opacity': PROVINCE_HIGHLIGHT.lineOpacity,
+        },
+      },
+      // The selected center's city: lightly tinted with a solid border, so it reads as an area, not as heat.
+      {
+        id: LAYERS.cityFill,
+        type: 'fill',
+        source: SOURCES.city,
+        paint: { 'fill-color': CITY_HIGHLIGHT.color, 'fill-opacity': CITY_HIGHLIGHT.fillOpacity },
+      },
+      {
+        id: LAYERS.cityLine,
+        type: 'line',
+        source: SOURCES.city,
+        paint: {
+          'line-color': CITY_HIGHLIGHT.color,
+          'line-width': CITY_HIGHLIGHT.lineWidth,
+          'line-opacity': CITY_HIGHLIGHT.lineOpacity,
         },
       },
       {

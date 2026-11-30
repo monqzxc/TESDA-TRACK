@@ -445,8 +445,8 @@ export const pag: Record<string, string> = {
   'Assessment centers': 'Saray sentro na panageksamin',
   'In demand jobs': 'Saray trabaho ya in demand',
   'Open Location?': 'Ibukas so lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Pasiyaen so tantiya ya lokasyon mo pian nanengneng mo an mauna iray sankaasinggeran a sentro. Itantiya ed antikey 1 km tan ag nisemper ya isalimbeng. Nayarian mon baloen anggan kapigan.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Pasiyaen so tantiya ya lokasyon mo pian nanengneng mo an mauna iray sankaasinggeran a sentro. Itantiya ed antikey 100 m tan ag nisemper ya isalimbeng. Nayarian mon baloen anggan kapigan.',
   'Yes, open it': 'On, ibukas',
   'Not now': 'Ag ni natan',
   'From your TSP profile': 'Manlapud TSP profile mo',
@@ -501,8 +501,8 @@ export const pag: Record<string, string> = {
     'Arum ed saraya ya yunit et wala ed saray sertipiko ya asumpal la. Say sentro na panageksamin so mangikumpirma no antoy nibilang.',
   'Share my location': 'Iburay so lokasyon ko',
   'Finding your approximate location…': 'Anaanapen so tantiya ya lokasyon mo…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · tantiya, antikey 1 km, tan ag nisalimbeng.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · tantiya, antikey 100 m, tan ag nisalimbeng.',
   'Off. Nothing is shared until you turn this on.': 'Off. Anggapoy niburay anggad ag mo ibukas.',
   'Or type a city or province': 'O man-type na siudad o probinsya',
   'For example: Manila, Cebu, Laguna': 'Alimbawa: Manila, Cebu, Laguna',
@@ -778,7 +778,6 @@ export const pag: Record<string, string> = {
     'Tantiya manlapud {0} ed pegley na saray paliparan, aliwan iskedyul na eroplano: nengnengen iray airline parad flight tan pasahe. Mangiter na oras ed panla ed paliparan ({1} manlapud sika), check-in, tan panbiahe na {2} anggad sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Ag nakarga so direksyon natan. Subokan lamet ed ag nabayag, o ibukas so Google Maps.',
-  'Sample data for the December 2 demo': 'Sample a datos parad demo ed Disyembre 2',
   'Map of training and assessment centers': 'Mapa na saray sentro na pansanay tan panageksamin',
   'No centers match this search yet.': 'Anggapo ni so sentro ya tugma ed sayan panaanap.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -826,8 +825,6 @@ export const pag: Record<string, string> = {
   'Not relevant to what I need': 'Ag mabetang ed kaukolan ko',
   Other: 'Arum ni',
   'Include my goal text with this report': 'Ilaktip so teksto na gagala ko ed sayan report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Say niitalagan manusisa labat so makanengneng ed saya. Ag mo tsekan no walay personal ya impormasyon so gagala mo.',
   'Send report': 'Ipatulod so report',
   'Thanks for your feedback.': 'Salamat ed feedback mo.',
   'Report sent for review.': 'Nipatulod so report parad panusisa.',
@@ -918,8 +915,6 @@ export const pag: Record<string, string> = {
   '1 center shown': '1 a sentro so ipapanengneng',
   '{0} centers shown': '{0} a sentro so ipapanengneng',
   'Centers within {0} km: {1}': 'Saray sentro ed loob na {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Saray sample a sentro para ed demo ed Disyembre 2. Aliwan opisyal a listaan na TESDA: ginawa-gawa labat iray ngaran, lugar tan iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample a datos para ed demonstrasyon, aliwan opisyal a rekord na TESDA. Kumpirmaen so tuloy a serbisyo ed TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -971,8 +966,8 @@ export const pag: Record<string, string> = {
     'Ompaunona iray mas ababa a biyahe. Say sentro a walaay abukas a scholarship odino mas dakel a demand so ompaunona ed sakey a parehon biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Ompaunona iray mas ababa a biyahe. Say sentro a walaay abukas a scholarship odino mas dakel a demand so ompaunona ed sakey a parehon biyahe, tan ontan met so assessment center no ipapanengneng na TSP profile mo a nayarin paraan ka la.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tinantiya iray oras na biyahe manlapud tuloy ya arawi parad demo ed Disyembre 2, aliwan sinukat a ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tinantiya iray oras na biyahe manlapud tuloy ya arawi, aliwan sinukat a ruta.',
   'No center offers this qualification yet.':
     'Anggapo ni so sentro ya mangiyopresi na sayan kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

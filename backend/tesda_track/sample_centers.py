@@ -37,7 +37,7 @@ from tesda_track.services.center_listing import SAMPLE_REFERENCE, SAMPLE_STATUS
 from tesda_track.services.training import scholarship_open
 
 SAMPLE_PREFIX = "[Sample] "
-SOURCE_NAME = "Sample data for the December 2 demo. Not an official TESDA list."
+SOURCE_NAME = "Sample data"
 SOURCE_REFERENCE = SAMPLE_REFERENCE
 PHILIPPINE_TIME = timezone(timedelta(hours=8))
 PROVIDER_KINDS = ("Skills Training Center", "Technical Institute")
@@ -92,7 +92,7 @@ def load(session: Session, seed: int = 2026, today: date | None = None) -> Sampl
             program = TrainingProgram(
                 provider=providers[index % len(providers)], qualification=qualification,
                 title=f"{qualification.name} (sample {start:%B %Y} batch)",
-                description=f"Sample program for {qualification.name}, for the December 2 demo. Not a real offering.",
+                description=f"Sample program for {qualification.name}.",
                 delivery_mode=rng.choice(DELIVERY_MODES), duration_hours=hours, start_date=start,
                 end_date=start + timedelta(days=round(hours / 8 * 7 / 5)), slots=rng.choice([20, 25, 30]),
                 scholarship_available=True, scholarship_is_sample=True,

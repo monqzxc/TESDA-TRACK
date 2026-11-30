@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
@@ -487,10 +488,9 @@ describe('AroundYouCard', () => {
     expect(await within(block).findByText('Based on job postings, Nov 4, 2026')).toBeVisible()
     expect(within(block).queryByText(/Forecast/)).toBeNull()
     // The postings link to their source, and the "i" says what they are.
-    expect(within(block).getByRole('link', { name: 'View postings on PhilJobNet' })).toHaveAttribute(
-      'href',
-      'https://philjobnet.gov.ph/job-vacancies/',
-    )
+    expect(
+      within(block).getByRole('link', { name: 'View postings on PhilJobNet' }),
+    ).toHaveAttribute('href', 'https://philjobnet.gov.ph/job-vacancies/')
     fireEvent.click(within(block).getByRole('button', { name: 'About these postings' }))
     const about = await screen.findByRole('dialog', { name: 'About these postings' })
     expect(within(about).getByText(/^Snapshot: /)).toBeVisible()
@@ -577,16 +577,22 @@ describe('Around you on the Career Map', () => {
       ),
     )
 
-  it('floats over the map from a tablet up, outside the results panel', async () => {
+  it('is a button in the map’s button column from a tablet up, folded so the map stays in view', async () => {
     mockMediaQueries({ '(min-width: 769px)': true })
+    const user = userEvent.setup()
     open()
-    const card = await screen.findByRole('region', { name: 'Around you' })
+    const button = await screen.findByRole('button', { name: /Top in demand/ })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('region', { name: 'Around you' })).toBeNull()
     const panel = screen.getByRole('region', { name: 'What can you do?' })
+    expect(panel.contains(button)).toBe(false)
+
+    await user.click(button)
+    const card = await screen.findByRole('region', { name: 'Around you' })
     expect(panel.contains(card)).toBe(false)
-    expect(within(card).getByRole('button', { name: /Top in demand/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    await user.click(within(card).getByRole('button', { name: 'Close Around you' }))
+    expect(screen.queryByRole('region', { name: 'Around you' })).toBeNull()
   })
 
   it('on a phone it is a folded section of the results sheet', async () => {

@@ -36,7 +36,13 @@ beforeEach(() => {
       matches: [{ qualification: WELDING, score: 80, reason: 'Matched weld' }],
     },
   })
-  useDemandStore.setState({ region: undefined, scope: undefined, locality: null, code: undefined, offset: 0 })
+  useDemandStore.setState({
+    region: undefined,
+    scope: undefined,
+    locality: null,
+    code: undefined,
+    offset: 0,
+  })
   useTrainingStore.setState({
     useLocation: true,
     location: { latitude: 14.5547, longitude: 121.0244 },
@@ -90,6 +96,8 @@ describe('the guided layout', () => {
 
   it('pressing the chat bar focuses the dock; the map docks it', async () => {
     const user = userEvent.setup()
+    // Before a search: the chat floats at the bottom of the map.
+    useExploreStore.getState().setSearch(null)
     open('/explore?layout=guided')
     const dock = await screen.findByTestId('chat-dock')
     await user.click(within(dock).getByRole('searchbox'))
@@ -103,11 +111,36 @@ describe('the guided layout', () => {
     open('/explore?layout=guided')
     const dock = await screen.findByTestId('chat-dock')
     await user.click(within(dock).getByRole('searchbox'))
-    await user.click(await within(dock).findByRole('button', { name: 'See centers' }, { timeout: 4000 }))
-    const [center] = await within(dock).findAllByRole('button', { name: /Manila Welding Institute/ })
+    await user.click(
+      await within(dock).findByRole('button', { name: 'See centers' }, { timeout: 4000 }),
+    )
+    const [center] = await within(dock).findAllByRole('button', {
+      name: /Manila Welding Institute/,
+    })
     await user.click(center!)
-    expect(dock).toHaveAttribute('data-mode', 'docked')
+    // With results it is the side panel: it stays open, showing the center, and no route starts.
+    expect(dock).toHaveAttribute('data-mode', 'side')
     expect(screen.getByTestId('map')).toHaveAttribute('data-route', 'no')
+  })
+
+  it('with results, the chat is a panel down the left edge that leaves the map clear', async () => {
+    const user = userEvent.setup()
+    open('/explore?layout=guided')
+    const dock = await screen.findByTestId('chat-dock')
+    expect(dock).toHaveAttribute('data-mode', 'side')
+    expect(dock.style.width).toBe('440px')
+    await user.click(within(dock).getByRole('searchbox'))
+    // No dimmed map, and a press on the map leaves it open.
+    expect(screen.queryByTestId('chat-dock-scrim')).toBeNull()
+    await user.click(screen.getByTestId('map'))
+    expect(dock).toHaveAttribute('data-mode', 'side')
+  })
+
+  it('on a phone, results keep the floating chat', async () => {
+    mockMediaQueries({})
+    open('/explore?layout=guided')
+    const dock = await screen.findByTestId('chat-dock')
+    expect(dock).not.toHaveAttribute('data-mode', 'side')
   })
 
   it('on a phone the dock sits above the Help button', async () => {
@@ -127,5 +160,37 @@ describe('the guided layout', () => {
     open('/explore?layout=classic')
     expect(await screen.findByRole('button', { name: 'Show less' })).toBeInTheDocument()
     expect(screen.queryByTestId('chat-dock')).toBeNull()
+  })
+})
+
+// The skills list (the default layout): the search sits in the left panel from the start, never floating in the
+// middle of the map (the UI/UX team, 2026-11-30: an empty left side read as a gap).
+describe('the skills list search panel', () => {
+  const showLess = () => screen.getByRole('button', { name: 'Show less', hidden: true })
+
+  it('before a search it is docked at the left, and a tap on the map leaves it open', async () => {
+    const user = userEvent.setup()
+    useExploreStore.getState().setSearch(null)
+    const { container } = open('/explore?layout=list')
+    const box = await screen.findByRole('searchbox')
+    expect(container.querySelector('[data-legend-center]')).toBeNull()
+    expect(box.closest('section')?.className).toContain('md:left-3')
+    expect(box.closest('section')?.className).not.toContain('md:left-1/2')
+    await user.click(box)
+    expect(showLess()).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByTestId('map'))
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    expect(showLess()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('keeps the chips beside the panel before a search', async () => {
+    useExploreStore.getState().setSearch(null)
+    open('/explore?layout=list')
+    await screen.findByRole('searchbox')
+    expect(
+      screen
+        .getAllByRole('group', { name: /./, hidden: true })
+        .some((group) => group.className.includes('justify-center')),
+    ).toBe(false)
   })
 })

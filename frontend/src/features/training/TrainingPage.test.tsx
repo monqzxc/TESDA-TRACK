@@ -206,14 +206,12 @@ describe('Training & Assessment', () => {
 
     expect(await screen.findByText('Scholarship open')).toBeInTheDocument()
     expect(screen.getAllByText('Scholarship open')).toHaveLength(1)
-    expect(screen.getAllByText('Sample scholarship data for the December 2 demo.')).toHaveLength(1)
+    expect(screen.getAllByText('Sample data')).toHaveLength(1)
 
     await user.click(screen.getAllByRole('button', { name: 'Program details' })[0])
     const dialog = await screen.findByRole('dialog', { name: open.title })
     expect(within(dialog).getByText('Scholarship open')).toBeInTheDocument()
-    expect(
-      within(dialog).getByText('Sample scholarship data for the December 2 demo.'),
-    ).toBeVisible()
+    expect(within(dialog).getByText('Sample data')).toBeVisible()
   })
 
   it('features a center chosen from the list, with focus on its name, at an address of its own', async () => {
@@ -426,8 +424,8 @@ describe('Training & Assessment', () => {
     ]) {
       const query = new URLSearchParams(sent(api.requests, 'GET', path)[0].search)
       expect([query.get('near_lat'), query.get('near_lon'), query.get('radius_km')]).toEqual([
-        '14.55',
-        '121.02',
+        '14.555',
+        '121.024',
         '11',
       ])
       expect(query.get('include_unlocated')).toBe('true')
@@ -451,7 +449,7 @@ describe('Training & Assessment', () => {
     const programs = new URLSearchParams(
       sent(api.requests, 'GET', '/api/v1/training-programs').at(-1)!.search,
     )
-    expect(programs.get('near_lat')).toBe('14.55')
+    expect(programs.get('near_lat')).toBe('14.555')
     expect(programs.get('radius_km')).toBeNull()
   })
 
@@ -584,9 +582,9 @@ describe('Training & Assessment', () => {
     expect(within(modes).getAllByRole('radio')).toHaveLength(2)
     expect(screen.getByText('10.3 km · about 14 min by car')).toBeInTheDocument()
     expect(screen.getByText('No walking route could be loaded right now.')).toBeInTheDocument()
-    // The location goes to the API rounded to about 1 km, and never into the page's address.
+    // The location goes to the API rounded to about 100 m, and never into the page's address.
     const [request] = sent(api.requests, 'GET', '/api/v1/routes')
-    expect(new URLSearchParams(request.search).get('origin')).toBe('14.55,121.02')
+    expect(new URLSearchParams(request.search).get('origin')).toBe('14.555,121.024')
 
     await user.click(within(modes).getByRole('radio', { name: /by bike/ }))
     expect(screen.getByText('10.3 km · about 36 min by bike')).toBeInTheDocument()

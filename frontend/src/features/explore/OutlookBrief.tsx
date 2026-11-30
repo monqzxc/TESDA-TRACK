@@ -7,7 +7,7 @@ import { useCopy, useServerText } from '../../i18n/copy.ts'
 import { cx } from '../../lib/style.ts'
 import { button } from '../../styles/buttons.ts'
 import type { View } from './ExplorePage.tsx'
-import { findJobsUrl, NEAR_KM } from './explore.ts'
+import { NEAR_KM } from './explore.ts'
 import type { Balance } from './outlookApi.ts'
 import { useDemandStore, type Explore } from './useExplore.ts'
 
@@ -260,7 +260,7 @@ export function OutlookAnalysis({
       key: 'work',
       label: copy.journey.work,
       icon: 'briefcase',
-      body: <LocalDemand explore={explore} onView={onView} skill={name} />,
+      body: <LocalDemand explore={explore} onView={onView} />,
     },
   ]
 
@@ -471,17 +471,15 @@ const levelTone = {
 
 /**
  * How much the qualification is needed in the learner's area, and the regions where it's needed more, nearby ones
- * first (Card 3), with the way out to TSP Find Jobs beside it. Choosing a region shows it on the demand map. Says so
+ * first (Card 3). Choosing a region shows it on the demand map. Says so
  * plainly when there's no data, or no area.
  */
 function LocalDemand({
   explore,
   onView,
-  skill,
 }: {
   explore: Explore
   onView: (view: View) => void
-  skill: string
 }) {
   const copy = useCopy().explore.outlook.local
   const data = explore.outlook.data
@@ -509,7 +507,6 @@ function LocalDemand({
           </span>
         )}
       </h3>
-      <FindJobsButton explore={explore} skill={skill} />
     </div>
   )
   if (!data.demand_available || !home) {
@@ -685,29 +682,3 @@ function NearbyQualifications({ explore }: { explore: Explore }) {
   )
 }
 
-/**
- * Opens TSP Find Jobs for the qualification in focus and the area being looked at (Card 5), in a new tab, so the
- * learner keeps their place here. Only the button: TESDA-TRACK has no job search of its own.
- */
-function FindJobsButton({ explore, skill }: { explore: Explore; skill: string }) {
-  const copy = useCopy().explore.outlook.findJobs
-  const code = explore.demandRegion ?? explore.homeRegion
-  const area = code ? (explore.regions.find((region) => region.code === code)?.name ?? null) : null
-  const href = findJobsUrl(explore.config, skill || null, area)
-  const look = cx(button({ variant: 'secondary', height: 36, snug: true }), 'flex-none')
-  // Until the deployment sets the TSP link there is nowhere to go, so the button is left out rather than shown dead.
-  if (!href) return null
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer external"
-      aria-label={copy.for(skill || null, area)}
-      className={cx(look, 'no-underline')}
-    >
-      <Icon name="briefcase" />
-      {copy.label}
-      <Icon name="external" />
-    </a>
-  )
-}

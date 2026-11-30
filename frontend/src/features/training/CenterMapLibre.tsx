@@ -88,6 +88,7 @@ import {
 import { ROUTE_END, addMarkerImage, renderedTargets, type HitTarget } from './maplibre/markers.ts'
 import { chosenMode, routeCorners, routeFeatures, routeLabels } from './maplibre/routing.ts'
 import { partialPath, useRouteDraw } from './routeDraw.ts'
+import { type City, cityAt, provinceOf, useCityBoundaries } from './cityMap.ts'
 import {
   BASEMAP_SOURCE,
   BUILDING_3D,
@@ -296,6 +297,20 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
   )
   const heatData = useMemo(() => heatPoints(placeRegion ? points : []), [placeRegion, points])
   const byId = useMemo(() => new Map(points.map((center) => [center.id, center])), [points])
+  // The selected center's city, outlined once the city outlines (fetched on the first selection) arrive.
+  const cities = useCityBoundaries(Boolean(selectedId))
+  const cityData = useMemo((): NonNullable<OverlayData['city']> => {
+    const center = selectedId ? byId.get(selectedId) : undefined
+    const city =
+      center && center.latitude !== null && center.longitude !== null
+        ? cityAt({ latitude: center.latitude, longitude: center.longitude }, cities.data)
+        : null
+    return { type: 'FeatureCollection', features: city ? [city] : [] }
+  }, [selectedId, byId, cities.data])
+  const provinceData = useMemo(
+    () => provinceOf((cityData.features[0] as City | undefined) ?? null, cities.data),
+    [cityData, cities.data],
+  )
   const radius = reference && radiusKm && radiusKm > 0 ? radiusKm : null
   const hasRoute = route !== null
   const [toLat, toLng, routeKind] = route
@@ -379,17 +394,22 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       ? `${route.from.latitude},${route.from.longitude}>${route.to.latitude},${route.to.longitude}:${chosen}`
       : null,
   )
+  // The dotted start joins the "you are here" pin to the route: the route itself starts from the location rounded to
+  // about 100 m (all the router is told), so without it the route would seem to start somewhere else.
+  const startLat = mineAt?.latitude ?? route?.from.latitude
+  const startLng = mineAt?.longitude ?? route?.from.longitude
   const routesData = useMemo(() => {
     if (!route || !options.length) return EMPTY_OVERLAYS.routes
-    if (drawn >= 1) return routeFeatures(route, options, chosen)
+    const fromPin = { ...route, from: { latitude: startLat!, longitude: startLng! } }
+    if (drawn >= 1) return routeFeatures(fromPin, options, chosen)
     // While it draws: the chosen line only, up to where it has reached, with its dotted start from the learner.
     const drawing = options.filter((option) => option.mode === chosen)
     const partial = drawing.map((option) => ({ ...option, path: partialPath(option.path, drawn) }))
-    const data = routeFeatures(route, partial, chosen)
+    const data = routeFeatures(fromPin, partial, chosen)
     return { ...data, features: data.features.slice(0, 2) }
     // The route's ends are in its directions; the route object itself is new on every render of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options, chosen, drawn])
+  }, [options, chosen, drawn, startLat, startLng])
   const labels = useMemo(() => (drawn >= 1 ? routeLabels(options) : []), [options, drawn])
 
   // The popup. The selected center shows in it, as on the Leaflet map, until it's closed; a pin or cluster opened on
@@ -723,6 +743,8 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       demand: heatmapData,
       place: placeData,
       heat: heatData,
+      city: cityData,
+      province: provinceData,
     }
     const map = mapRef.current
     if (!ready || !map) return
@@ -737,6 +759,8 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     update(SOURCES.demand, heatmapData)
     update(SOURCES.place, placeData)
     update(SOURCES.heat, heatData)
+    update(SOURCES.city, cityData)
+    update(SOURCES.province, provinceData)
     // The route layers, and with them the router's credit, show only while there's a route.
     const visibility = routesData.features.length ? 'visible' : 'none'
     for (const layer of ROUTE_LAYERS) {
@@ -754,6 +778,8 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     heatmapData,
     placeData,
     heatData,
+    cityData,
+    provinceData,
   ])
 
   // The map stays on the Philippines: it can't be zoomed out past the view that shows the whole country in the part
@@ -1143,27 +1169,32 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     map.once('moveend', keepPopupInView)
   }, [ready, selectedId, focus, hasRoute, keepPopupInView])
 
-  // The routes: fitted once per set of directions; choosing a mode restyles them without moving the map. (The popup
-  // closes as the route appears: a route has the view to itself.)
-  const fitted = useRef<unknown>(null)
+  // The routes: fitted once per set of directions, and again as the page's panels fold away for a drawing route
+  // (the whole route on the whole map) and come back (the route beside them, clear of the controls on the right).
+  // Otherwise choosing a mode restyles them without moving the map. (The popup closes as the route appears: a route
+  // has the view to itself.)
+  const routeWide = Boolean(props.routeWide)
+  const fitted = useRef<{ data: unknown; wide: boolean } | null>(null)
   useEffect(() => {
     const map = mapRef.current
     const data = directions.data
-    if (!ready || !map || !route || !data?.routes.length || fitted.current === data) return
-    fitted.current = data
+    if (!ready || !map || !route || !data?.routes.length) return
+    const previous = fitted.current
+    if (previous?.data === data && previous.wide === routeWide) return
+    fitted.current = { data, wide: routeWide }
     const element = map.getContainer()
+    const size = { width: element.clientWidth, height: element.clientHeight }
     map.fitBounds(boundsOf(routeCorners(route, data.routes)), {
-      padding: overlayPadding(
-        { width: element.clientWidth, height: element.clientHeight },
-        latest.current.inset,
-        48,
-      ),
+      padding: routeWide
+        ? overlayPadding(size, 0, 48)
+        : overlayPadding(size, latest.current.inset, 48, latest.current.edges.right),
       maxZoom: 16,
-      ...motion(latest.current.reducedMotion),
+      // Moving over beside the panels as they come back: slower, alongside them.
+      ...motion(latest.current.reducedMotion, previous?.data === data ? 1200 : 700),
     })
     // The route's ends are in its directions; the route object itself is new on every render of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, directions.data])
+  }, [ready, directions.data, routeWide])
 
   // The popup: MapLibre's frame, holding the content rendered below, kept clear of the panel and the controls.
   useEffect(() => {
@@ -1428,7 +1459,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       {shownStatus && (
         <p
           ref={statusRef}
-          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[70px] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-860 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
+          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[var(--map-account-room,70px)] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-860 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
           role="status"
         >
           {shownStatus}
@@ -1533,7 +1564,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         {threeD && <NorthButton mapRef={mapRef} ready={ready} reducedMotion={reducedMotion} />}
       </div>
 
-      <div className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6]">
+      <div className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6]">
         {logo && (
           // MapTiler's free plan asks maps that use it to show its logo.
           <a

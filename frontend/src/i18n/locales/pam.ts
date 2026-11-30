@@ -825,8 +825,8 @@ export const pam: Record<string, string> = {
     'Ing TESDA Track metung yang pilot, at mangalap yang ditak a datos para magobra. King maikling sabi:',
   'You don’t need an account to use TESDA Track. To sign in, you use your TSP (TESDA Skill Passport) account, and we keep your name, email and progress (goals, readiness checks, certifications and applications) until you delete it.':
     'Ali me kailangan ing account ban gamitan me ing TESDA Track. Ban mag-sign in, gamitan me ing TSP (TESDA Skill Passport) account mu, at itatabi mi ing lagyu mu, email, ampong pamag-abante (layunin, pamagsuri king pamagsadya, sertipikasyun ampong aplikasyun) anggang buraan mu ya.',
-  'Your location is used only if you allow it, rounded to about 1 km, to find centers near you.':
-    'Gamitan mi mu ing lokasyun mu nung paliub mu, tinantiyang angga king mga 1 km, para manintun sentrung malapit keka.',
+  'Your location is used only if you allow it, rounded to about 100 m, to find centers near you.':
+    'Gamitan mi mu ing lokasyun mu nung paliub mu, tinantiyang angga king mga 100 m, para manintun sentrung malapit keka.',
   'We never sell your data or use it for advertising. You can download it or delete your account at any time.':
     'E mi pisali ing datos mu o gamitan king anunsyu. Malyari meng i-download o buraan ing account mu kapilan man.',
   'Read the privacy policy': 'Basan ing patakaran king pribadung datos',
@@ -1015,8 +1015,8 @@ export const pam: Record<string, string> = {
     'Dakal a salamat king pamagbahagi mu king layunin mu. Makasaup ya para palaguan mi ing pamagkatugma.',
   'We couldn’t load the training and assessment list. Your search and filters are still here.':
     'E mi milulan ing listahan ning pamag-aral ampong pamagmasusi. Atilu pa keni ing pamanintun mu ampong deng sala mu.',
-  'Your browser asks first. We round your location to about 1 km and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.':
-    'Ing browser mu ing magkamat muna. Tantiyan mi ing lokasyun mu king mga 1 km at e mi ya ise-save. Gagamit mi ya para sukatin ing layu, at nung maniad kang direksyun, ibahagi mi ya king serbisyu ning ruta ning OpenStreetMap para iplanu ing dalan.',
+  'Your browser asks first. We round your location to about 100 m and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.':
+    'Ing browser mu ing magkamat muna. Tantiyan mi ing lokasyun mu king mga 100 m at e mi ya ise-save. Gagamit mi ya para sukatin ing layu, at nung maniad kang direksyun, ibahagi mi ya king serbisyu ning ruta ning OpenStreetMap para iplanu ing dalan.',
   'Distances are measured from this place when your own location is off.':
     'Manibat king lugar a iti susukatan ing layu nung makapatay ing sarili mung lokasyun.',
   'Programs with a flexible start count as available.':
@@ -1133,8 +1133,8 @@ export const pam: Record<string, string> = {
   'Assessment centers': 'Deng sentro ning pamagmasusi',
   'In demand jobs': 'Deng trabahung in demand',
   'Open Location?': 'Buksan ing lokasyun?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Payagan me ing tantiyang lokasyun mu ban akit mu muna deng pekamalapit a sentro. Itantiya ya king 1 km ampo e ya ibili kailanman. Malyari meng sukyan kanita nung kapilan man.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Payagan me ing tantiyang lokasyun mu ban akit mu muna deng pekamalapit a sentro. Itantiya ya king 100 m ampo e ya ibili kailanman. Malyari meng sukyan kanita nung kapilan man.',
   'Yes, open it': 'Wa, buksan me',
   'Not now': 'E pa ngeni',
   'From your TSP profile': 'Ibat king TSP profile mu',
@@ -1187,8 +1187,8 @@ export const pam: Record<string, string> = {
   'Some of these units are on certificates that have expired. The assessment center confirms what counts.':
     'Atin karening yunit a ati la kareng sertipiku a mewala nang bisa. Ing sentro ning pamagmasusi ing mamagsabi nung nanu ing mibilang.',
   'Share my location': 'Ibahagi ing lokasyun ku',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · tantiya, itantiya king 1 km ampo e ya ibili.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · tantiya, itantiya king 100 m ampo e ya ibili.',
   'Off. Nothing is shared until you turn this on.': 'Off. Alang ibahagi angga e mu ya buksan.',
   'Or type a city or province': 'O mag-type kang lungsod o probinsya',
   'For example: Manila, Cebu, Laguna': 'Alimbawa: Manila, Cebu, Laguna',
@@ -1448,7 +1448,6 @@ export const pam: Record<string, string> = {
   '{0} to {1} · about {2} in the air': '{0} anggang {1} · intang {2} king angin',
   'An estimate from the {0} between the airports, not an airline schedule: check airlines for flights and fares. Allow time to reach the airport ({1} from you), check in, and travel {2} on to the center.':
     'Tantiya ibat king {0} king pagitan da reng paliparan, e iskedyul ning eroplanu: surian la reng airline para king flight ampong pasahi. Mibie kang panaun para king pamunta king paliparan ({1} ibat keka), check-in, ampong pamibiyahe {2} anggang king sentro.',
-  'Sample data for the December 2 demo': 'Sample a datos para king demo king Disyembri 2',
   'Centers couldn’t be loaded. Try again from the list.':
     'E akarga deng sentro. Subukan mu pasibayu ibat king listaan.',
   'The detailed map could not load, so the OpenStreetMap map is shown instead.':
@@ -1484,8 +1483,6 @@ export const pam: Record<string, string> = {
   'Not relevant to what I need': 'E bagay king kailangan ku',
   Other: 'Aliwa pa',
   'Include my goal text with this report': 'Iapil ing teksto ning layunin ku king report a ini',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ing mekatalagang tagasuri mu ing makakit kaniti. E me i-check nung atin personal a impormasyun ing layunin mu.',
   'Send report': 'Ipadala ing report',
   'Thanks for your feedback.': 'Salamat king feedback mu.',
   'Report sent for review.': 'Mipadala ing report para suriin.',
@@ -1572,8 +1569,6 @@ export const pam: Record<string, string> = {
   '1 center shown': '1 a sentro ing pakit',
   '{0} centers shown': '{0} a sentro ing pakit',
   'Centers within {0} km: {1}': 'Reng sentro king lub ning {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Sample a sentro para king demo king Disyembre 2. Ali iti opisyal a listaan ning TESDA: gewa-gewa mu la reng lagyu, lugal ampong iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample a datos para king demonstrasyun, ali opisyal a rekord ning TESDA. Kumpirman me ing tutung serbisyu king TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -1626,8 +1621,8 @@ export const pam: Record<string, string> = {
     'Mumuna la reng mas malapit a byahe. Ing sentro a atin bukas a scholarship o mas pakakailangan, mumuna ya king sentro a pareu ing byahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Mumuna la reng mas malapit a byahe. Ing sentro a atin bukas a scholarship o mas pakakailangan, mumuna ya king sentro a pareu ing byahe, ampo naman ing assessment center nung ing TSP profile mu pakit na a malyari makasadya na ka.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tantiya mu la reng oras ning byahe manibat king tuwid a layu para king demo king Disyembre 2, ali sukat a dalan.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tantiya mu la reng oras ning byahe manibat king tuwid a layu, ali sukat a dalan.',
   'No center offers this qualification yet.':
     'Ala pang sentro a mag-alok ning kwalipikasyun a iti.',
   'Share your location or type a city to see the centers ranked for you.':

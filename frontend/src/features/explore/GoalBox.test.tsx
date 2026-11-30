@@ -109,9 +109,15 @@ describe('Career Map goal box', () => {
     await user.type(box, 'I can weld{Enter}')
 
     // The guided cards come first; the distance stays at Near me, about 10 km, and isn't asked.
-    expect(await screen.findByText(/^Results: \d+ groups?$/, {}, { timeout: 4000 })).toBeInTheDocument()
+    expect(
+      await screen.findByText(/^Results: \d+ groups?$/, {}, { timeout: 4000 }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'How far can you go?' })).not.toBeInTheDocument()
-    expect(useExploreStore.getState()).toMatchObject({ rangeKm: 10, relocate: false, askingRange: false })
+    expect(useExploreStore.getState()).toMatchObject({
+      rangeKm: 10,
+      relocate: false,
+      askingRange: false,
+    })
 
     // A card's centers: the distance folds to one line there, and Change opens the question.
     act(() => useExploreStore.getState().openQualification(weldingProgram.qualification.code))

@@ -31,7 +31,7 @@ export const en = {
     },
     share: 'Include my goal text with this report',
     shareHint:
-      'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.',
+      'Only TESDA Track administrators will see it. Leave this unchecked if your goal contains personal information.',
     submit: 'Send report',
     cancel: 'Cancel',
     rated: 'Thanks for your feedback.',
@@ -39,6 +39,27 @@ export const en = {
     unavailable:
       'This version of the app can’t accept feedback. Open an updated version and try again.',
     note: 'This is a suggestion. Confirm with the center or your TESDA office.',
+  },
+  /** The last step of a search, under a center's route: satisfaction, whether they'll go, and a comment. */
+  visitFeedback: {
+    heading: 'How did we do?',
+    rating: 'Did this help you find a center?',
+    ratings: ['Not at all', 'A little', 'Okay', 'Helpful', 'Very helpful'],
+    decision: 'Will you go to this center?',
+    decisions: { yes: 'Yes, I will go', maybe: 'Maybe', no: 'No' },
+    reason: 'What is stopping you?',
+    reasons: {
+      too_far: 'Too far',
+      cost: 'Too expensive',
+      schedule: 'Schedule doesn’t fit',
+      not_what_i_need: 'Not what I’m looking for',
+      other: 'Something else',
+    },
+    comment: 'Anything you want to tell us? (optional)',
+    commentHint: 'Please don’t include your name, phone number or address.',
+    send: 'Send feedback',
+    saved: 'Answer saved.',
+    thanks: 'Thank you! Your feedback was recorded.',
   },
   help: helpCopy,
   app: {
@@ -1160,7 +1181,7 @@ export const en = {
       qualification: 'Qualification / Skills',
       useCurrent: 'Use my current location',
       locationHelp:
-        'Your browser asks first. We round your location to about 1 km and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.',
+        'Your browser asks first. We round your location to about 100 m and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.',
       locating: 'Finding your approximate location…',
       locationErrors: {
         denied: 'Location access was declined. Search a place or choose a region instead.',
@@ -1277,7 +1298,7 @@ export const en = {
       fromYou: 'From your approximate location, without traffic.',
       estimateLabel: 'Straight-line distance · estimated time by car',
       estimateComparison:
-        'Road route, without traffic. Its starting point is rounded to about 1 km for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.',
+        'Road route, without traffic. Its starting point is rounded to about 100 m for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.',
       flight: (from: string, to: string, time: string) =>
         `${from} to ${to} · about ${time} in the air`,
       flightNote: (between: string, toAirport: string, fromAirport: string) =>
@@ -1295,7 +1316,7 @@ export const en = {
       details: 'Program details',
       fit: (score: number) => `${score}% fit`,
       scholarship: 'Scholarship open',
-      sampleScholarship: 'Sample scholarship data for the December 2 demo.',
+      sampleScholarship: 'Sample data',
       scholarshipCloses: (day: string) => `Scholarship closes ${day}`,
       scholarshipCount: (count: number) => `${figure(count)} qualifications with open scholarships`,
       moreScholarships: (count: number) => `Show ${figure(count)} more programs`,
@@ -2114,7 +2135,7 @@ export const en = {
       points: [
         'Find my pathway sends your goal and answers to our server to find your matches. Without an account they stay in this browser tab, and our server keeps only a coded fingerprint of your goal and daily counts. Your goal’s words are kept only if you tick a box to share them.',
         'You can use TESDA Track without an account. Signing in uses your TSP (TESDA Skill Passport) email and profile (skills, licenses and home area) to personalize suggestions. We keep your name, email and saved progress until you delete your account.',
-        'Your location is used only if you allow it, rounded to about 1 km, to find centers near you.',
+        'Your location is used only if you allow it, rounded to about 100 m, to find centers near you.',
         'We never sell your data or use it for advertising. You can download it or delete your account at any time.',
       ],
       read: 'Read the privacy policy',
@@ -2163,7 +2184,7 @@ export const en = {
           {
             term: 'Your location, only if you allow it',
             detail:
-              'Your browser asks you first. The app rounds your location to about 1 km and uses it to sort centers by distance and to get directions. Where a location is kept with a ranking record, it is rounded to about 11 km, too rough to find a person.',
+              'Your browser asks you first. The app rounds your location to about 100 m and uses it to sort centers by distance and to get directions. Where a location is kept with a ranking record, it is rounded to about 11 km, too rough to find a person.',
           },
           {
             term: 'Skills Explorer searches',
@@ -2512,8 +2533,7 @@ export const en = {
   // Wording follows the plan's Task 12; it is for the Product Owner to approve.
   explore: {
     // US-0017 AC8: while TESDA's approval of its lists is pending, the demo shows labelled sample centers.
-    sampleCenters:
-      'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.',
+    sampleCenters: 'Sample data',
     panel: {
       collapse: 'Show less',
       closeSheet: 'Close map panel',
@@ -2577,7 +2597,7 @@ export const en = {
     },
     locationPrompt: {
       title: 'Open Location?',
-      body: 'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.',
+      body: 'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.',
       yes: 'Yes, open it',
       no: 'Not now',
       close: 'Close',
@@ -2621,7 +2641,7 @@ export const en = {
     location: {
       share: 'Share my location',
       locating: 'Finding your approximate location…',
-      on: 'On · approximate, rounded to about 1 km and not saved.',
+      on: 'On · approximate, rounded to about 100 m and not saved.',
       off: 'Off. Nothing is shared until you turn this on.',
       place: 'Or type a city or province',
       placePlaceholder: 'For example: Manila, Cebu, Laguna',
@@ -2650,7 +2670,7 @@ export const en = {
       offShort: 'Off',
       info: 'About your location',
       infoBody: [
-        'Your location is rounded to about 1 km and never saved. Nothing is shared until you turn this on.',
+        'Your location is rounded to about 100 m and never saved. Nothing is shared until you turn this on.',
         'A typed place measures from its center. Drag its pin on the map to be more exact.',
       ],
       infoProfile:
@@ -2837,14 +2857,28 @@ export const en = {
       howSignedIn:
         'Centers rank by estimated travel time and distance. An open scholarship or high regional demand can favor a similar trip. Your location stays on your device.',
       sample: 'Sample data',
-      sampleNote:
-        'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.',
+      sampleNote: 'Travel times are estimated from straight-line distance, not measured routes.',
       none: 'No center offers this qualification yet.',
       needPlace: 'Share your location or type a city to see the centers ranked for you.',
+    },
+    // "Jobs posted in <province>" in the results, when the nearest training is far (QA: jobs in the learner's province).
+    provinceJobs: {
+      heading: (province: string) => `Jobs posted in ${province}`,
+      pay: (pay: string) => `Typically ${pay} a month`,
+      linked: (name: string) => `Qualification: ${name}`,
+      nearest: (center: string, trip: string) =>
+        trip ? `Nearest center: ${center} · ${trip}` : `Nearest center: ${center}`,
+      km: '{km} km',
+      source: (date: string) => `Job postings on PhilJobNet, ${date}`,
+      sourceUndated: 'Job postings on PhilJobNet',
+      back: 'Back to results',
+      close: 'Close',
+      noCenters: 'No center lists this qualification yet.',
     },
     // The "Around you" card over the map's top right (a section of the results sheet on a phone).
     aroundYou: {
       label: 'Around you',
+      close: 'Close Around you',
       pill: (place: string) => `Around you · ${place}`,
       nationwide: 'Top in demand · Philippines',
       near: (place: string) => `Near you · ${place}`,
@@ -3258,7 +3292,6 @@ export const en = {
     // A center opened from the skills list: photo, flag, then Overview and Qualifications.
     preview: {
       close: 'Close',
-      sampleImage: 'Sample image',
       flag: 'Raise a concern about this center',
       flagHint: 'Something wrong or out of date? Tell us and a reviewer will check it.',
       tabs: 'About this center',

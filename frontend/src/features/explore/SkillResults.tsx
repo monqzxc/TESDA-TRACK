@@ -12,6 +12,8 @@ import type { View } from './ExplorePage.tsx'
 import { travelTime } from '../training/format.ts'
 import { countedCenters, estimateMinutes, offers, roundKm, strength } from './explore.ts'
 import { NoCenterSuggestion } from './NoCenterSuggestion.tsx'
+import { FindJobs } from './FindJobs.tsx'
+import { ProvinceJobs } from './ProvinceJobs.tsx'
 import { readable } from './jobDisplay.ts'
 import type { AreaOutlook, Outlook } from './outlookApi.ts'
 import type { Explore } from './useExplore.ts'
@@ -1149,6 +1151,8 @@ export function SkillResults({
         />
       )}
       {view === 'all' && <CenterSection tone="both" rows={both} onSelect={onSelect} />}
+      {(view === 'all' || view === 'demand') && <FindJobs explore={explore} />}
+      {(view === 'all' || view === 'demand') && <ProvinceJobs explore={explore} />}
       {(view === 'all' || view === 'demand') && (
         <WorkSection explore={explore} onArea={onArea} onQualification={onQualification} />
       )}

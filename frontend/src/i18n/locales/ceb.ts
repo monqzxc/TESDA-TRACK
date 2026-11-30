@@ -455,8 +455,8 @@ export const ceb: Record<string, string> = {
   'Assessment centers': 'Mga sentro sa pagsusi',
   'In demand jobs': 'Mga trabaho nga in demand',
   'Open Location?': 'Ablihan ang lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Tugoti ang imong gibanabanang lokasyon aron makita una ang labing duol nga mga sentro. Gi-round kini sa mga 1 km ug dili gyud tipigan. Mausab nimo kini bisan kanus-a.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Tugoti ang imong gibanabanang lokasyon aron makita una ang labing duol nga mga sentro. Gi-round kini sa mga 100 m ug dili gyud tipigan. Mausab nimo kini bisan kanus-a.',
   'Yes, open it': 'Oo, ablihi',
   'Not now': 'Dili sa karon',
   'From your TSP profile': 'Gikan sa imong TSP profile',
@@ -510,8 +510,8 @@ export const ceb: Record<string, string> = {
     'Ang uban niini nga mga yunit anaa sa mga sertipiko nga na-expire na. Ang sentro sa pagsusi maoy mokumpirma kung unsa ang maihap.',
   'Share my location': 'Ipaambit ang akong lokasyon',
   'Finding your approximate location…': 'Gipangita ang imong gibanabanang lokasyon…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · gibanabana, gi-round sa mga 1 km ug wala gitipigan.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · gibanabana, gi-round sa mga 100 m ug wala gitipigan.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Walay ipaambit hangtod nga imo kining i-on.',
   'Or type a city or province': 'O pag-type og siyudad o probinsya',
@@ -791,7 +791,6 @@ export const ceb: Record<string, string> = {
     'Banabana gikan sa {0} tali sa mga tugpahanan, dili iskedyul sa eroplano: susiha ang mga airline para sa flight ug pliti. Hatagi og panahon ang pag-adto sa tugpahanan ({1} gikan nimo), check-in, ug pagbiyahe og {2} padulong sa sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Dili makarga ang direksyon karon. Sulayi pag-usab sa makadiyot, o ablihi ang Google Maps.',
-  'Sample data for the December 2 demo': 'Sample nga datos para sa demo sa Disyembre 2',
   'Map of training and assessment centers': 'Mapa sa mga sentro sa pagbansay ug pagsusi',
   'No centers match this search yet.': 'Wala pay sentro nga tugma niini nga pagpangita.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -839,8 +838,6 @@ export const ceb: Record<string, string> = {
   'Not relevant to what I need': 'Dili haom sa akong gikinahanglan',
   Other: 'Uban pa',
   'Include my goal text with this report': 'Iapil ang teksto sa akong tumong niini nga report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang gitudlong tigsusi lang ang makakita niini. Ayaw i-tsek kung may personal nga impormasyon ang imong tumong.',
   'Send report': 'Ipadala ang report',
   'Thanks for your feedback.': 'Salamat sa imong feedback.',
   'Report sent for review.': 'Napadala ang report para susihon.',
@@ -931,8 +928,6 @@ export const ceb: Record<string, string> = {
   '1 center shown': '1 ka sentro ang gipakita',
   '{0} centers shown': '{0} ka sentro ang gipakita',
   'Centers within {0} km: {1}': 'Mga sentro sulod sa {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga sample nga sentro para sa demo sa Disyembre 2. Dili kini opisyal nga lista sa TESDA: hinimo-himo ra ang mga ngalan, lugar ug iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample nga datos para sa demonstrasyon, dili opisyal nga rekord sa TESDA. Kumpirmaha ang tinuod nga serbisyo sa TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -986,8 +981,8 @@ export const ceb: Record<string, string> = {
     'Mauna ang mas mubo nga biyahe. Ang sentro nga adunay bukas nga scholarship o mas daghang demand mosaka labaw sa usa nga parehas ang biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Mauna ang mas mubo nga biyahe. Ang sentro nga adunay bukas nga scholarship o mas daghang demand mosaka labaw sa usa nga parehas ang biyahe, ug ingon usab ang assessment center kung nagpakita ang imong TSP profile nga mahimong andam ka na.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Gibanabana ang oras sa biyahe gikan sa tul-id nga gilay-on para sa demo sa Disyembre 2, dili gisukod nga ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Gibanabana ang oras sa biyahe gikan sa tul-id nga gilay-on, dili gisukod nga ruta.',
   'No center offers this qualification yet.':
     'Wala pay sentro nga nagtanyag niining kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

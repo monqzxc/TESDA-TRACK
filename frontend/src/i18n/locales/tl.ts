@@ -506,8 +506,8 @@ export const tl: Record<string, string> = {
   'Qualification / Skills': 'Kwalipikasyon / kakayahan',
   'More filters': 'Iba pang mga filter',
   'Use my current location': 'Gamitin ang aking kasalukuyang lokasyon',
-  'Your browser asks first. We round your location to about 1 km and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.':
-    'Hihingi muna ng pahintulot ang iyong browser. Ginagawang tinatayang 1 km ang lokasyon mo at hindi ito sine-save. Ginagamit ito sa pagsukat ng layo at, kapag humingi ka ng direksyon, ibinabahagi sa serbisyo ng ruta ng OpenStreetMap upang planuhin ang biyahe.',
+  'Your browser asks first. We round your location to about 100 m and never save it. We use it to measure distances and, when you ask for directions, share it with an OpenStreetMap routing service to plan the route.':
+    'Hihingi muna ng pahintulot ang iyong browser. Ginagawang tinatayang 100 m ang lokasyon mo at hindi ito sine-save. Ginagamit ito sa pagsukat ng layo at, kapag humingi ka ng direksyon, ibinabahagi sa serbisyo ng ruta ng OpenStreetMap upang planuhin ang biyahe.',
   'Finding your approximate location…': 'Hinahanap ang iyong tinatayang lokasyon…',
   'Location access was declined. Search a place or choose a region instead.':
     'Tinanggihan ang access sa lokasyon. Maghanap ng lugar o pumili ng rehiyon.',
@@ -588,8 +588,8 @@ export const tl: Record<string, string> = {
   'Travel mode': 'Paraan ng paglalakbay',
   'Straight-line distance · estimated time by car':
     'Distansya sa tuwid na linya · tinatayang oras sakay ng kotse',
-  'Road route, without traffic. Its starting point is rounded to about 1 km for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.':
-    'Ruta sa kalsada, walang trapiko. Tinatayang nasa 1 km ang panimulang lokasyon para sa privacy, kaya maaaring iba ang distansya at oras sa pagtataya gamit ang tuwid na linya sa listahan at popup ng mapa.',
+  'Road route, without traffic. Its starting point is rounded to about 100 m for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.':
+    'Ruta sa kalsada, walang trapiko. Tinatayang nasa 100 m ang panimulang lokasyon para sa privacy, kaya maaaring iba ang distansya at oras sa pagtataya gamit ang tuwid na linya sa listahan at popup ng mapa.',
   'by car': 'sakay ng kotse',
   'by bike': 'sakay ng bisikleta',
   'on foot': 'naglalakad',
@@ -962,8 +962,8 @@ export const tl: Record<string, string> = {
     'Ipinapadala ng Hanapin ang aking landas ang iyong layunin at mga sagot sa aming server upang mahanap ang mga tugma. Kung walang account, nananatili ang mga ito sa tab na ito ng browser at nagtatago lamang ang server ng naka-code na fingerprint ng layunin at pang-araw-araw na bilang. Itinatago lamang ang mga salita ng iyong layunin kung minarkahan mo ang kahon para ibahagi ang mga ito.',
   'You don’t need an account to use TESDA Track. To sign in, you use your TSP (TESDA Skill Passport) account, and we keep your name, email and progress (goals, readiness checks, certifications and applications) until you delete it.':
     'Hindi mo kailangan ng account para gamitin ang TESDA Track. Para mag-sign in, gamitin ang iyong TSP (TESDA Skill Passport) account, at itatago namin ang iyong pangalan, email, at progreso (mga layunin, pagsusuri ng kahandaan, sertipikasyon, at aplikasyon) hanggang burahin mo ito.',
-  'Your location is used only if you allow it, rounded to about 1 km, to find centers near you.':
-    'Ginagamit lamang ang iyong lokasyon kapag pinahintulutan mo ito, na tinatantiya sa humigit-kumulang 1 km, upang mahanap ang mga sentrong malapit sa iyo.',
+  'Your location is used only if you allow it, rounded to about 100 m, to find centers near you.':
+    'Ginagamit lamang ang iyong lokasyon kapag pinahintulutan mo ito, na tinatantiya sa humigit-kumulang 100 m, upang mahanap ang mga sentrong malapit sa iyo.',
   'We never sell your data or use it for advertising. You can download it or delete your account at any time.':
     'Hindi namin ibinebenta o ginagamit sa patalastas ang iyong datos. Maaari mo itong i-download o burahin ang account anumang oras.',
   'Read the privacy policy': 'Basahin ang patakaran sa pagkapribado',
@@ -992,8 +992,8 @@ export const tl: Record<string, string> = {
   'Signed in or not, after you rate a recommendation you can tick a box to share the words of your goal, with the qualification you say fits it. They’re kept apart from your answer, without your name, account or the time of day, so they can’t be found later to delete. The pilot team reads them, takes out anything personal (or deletes them), and uses them to test and train the matching model. Don’t put your name or contact details in a goal you share.':
     'Naka-sign in ka man o hindi, pagkatapos mong tayahin ang rekomendasyon ay maaari mong markahan ang kahon upang ibahagi ang mga salita ng iyong layunin kasama ng kwalipikasyong sa tingin mo ay angkop. Hiwalay itong itinatago sa iyong sagot, nang walang pangalan, account, o oras, kaya hindi na ito matutukoy upang burahin sa ibang pagkakataon. Binabasa ito ng pangkat ng pilot, inaalis ang personal na impormasyon (o binubura ito), at ginagamit sa pagsubok at pagsasanay ng modelo ng pagtutugma. Huwag ilagay ang pangalan o detalye ng pakikipag-ugnayan sa layuning ibinabahagi mo.',
   'Your location, only if you allow it': 'Ang iyong lokasyon, kapag pinahintulutan mo lamang',
-  'Your browser asks you first. The app rounds your location to about 1 km and uses it to sort centers by distance and to get directions. Where a location is kept with a ranking record, it is rounded to about 11 km, too rough to find a person.':
-    'Hihingi muna ng pahintulot ang iyong browser. Ginagawang tinatayang 1 km ng app ang iyong lokasyon upang ayusin ang mga sentro ayon sa layo at kumuha ng direksyon. Kapag itinatago ang lokasyon kasama ng rekord ng pagraranggo, tinatantiya ito sa humigit-kumulang 11 km, na hindi sapat upang matukoy ang isang tao.',
+  'Your browser asks you first. The app rounds your location to about 100 m and uses it to sort centers by distance and to get directions. Where a location is kept with a ranking record, it is rounded to about 11 km, too rough to find a person.':
+    'Hihingi muna ng pahintulot ang iyong browser. Ginagawang tinatayang 100 m ng app ang iyong lokasyon upang ayusin ang mga sentro ayon sa layo at kumuha ng direksyon. Kapag itinatago ang lokasyon kasama ng rekord ng pagraranggo, tinatantiya ito sa humigit-kumulang 11 km, na hindi sapat upang matukoy ang isang tao.',
   'Skills Explorer searches': 'Mga paghahanap sa Tuklasin ang mga Kakayahan',
   'We pick out the skill and role words from what you type and send only those to Skills Bridge. Your sentence, name, email and account are not sent.':
     'Kinukuha namin ang mga salita para sa kakayahan at tungkulin mula sa inilagay mo at iyon lamang ang ipinapadala sa Skills Bridge. Hindi ipinapadala ang iyong pangungusap, pangalan, email, at account.',
@@ -1675,8 +1675,6 @@ export const tl: Record<string, string> = {
   '{0} centers shown': '{0} sentrong ipinapakita',
   'Centers within {0} km: {1}': 'Mga sentro sa loob ng {0} km: {1}',
   // US-0017 AC8: sample centers for the December 2 demo.
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga halimbawang sentro para sa demo sa Disyembre 2. Hindi ito opisyal na listahan ng TESDA: gawa-gawa lamang ang mga pangalan, lugar at iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Halimbawang datos para sa demonstrasyon, hindi opisyal na tala ng TESDA. Kumpirmahin ang totoong serbisyo sa TESDA.',
   // Career Map, Supply & Demand panel, suggestion feedback and Find my pathway (QA-2026-11-19-EXP1).
@@ -1692,13 +1690,13 @@ export const tl: Record<string, string> = {
   'Assessment centers': 'Mga sentro ng pagtatasa',
   'In demand jobs': 'Mga trabahong in demand',
   'Open Location?': 'Buksan ang lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Payagan ang tinatayang lokasyon mo para makita muna ang pinakamalapit na mga sentro. Tinatantiya ito sa humigit-kumulang 1 km at hindi kailanman itinatago. Mababago mo ito anumang oras.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Payagan ang tinatayang lokasyon mo para makita muna ang pinakamalapit na mga sentro. Tinatantiya ito sa humigit-kumulang 100 m at hindi kailanman itinatago. Mababago mo ito anumang oras.',
   'Yes, open it': 'Oo, buksan',
   'Not now': 'Hindi muna',
   'Share my location': 'Ibahagi ang lokasyon ko',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'Naka-on · tinatayang lokasyon, humigit-kumulang 1 km, at hindi itinatago.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'Naka-on · tinatayang lokasyon, humigit-kumulang 100 m, at hindi itinatago.',
   'Off. Nothing is shared until you turn this on.':
     "Naka-off. Walang ibinabahagi hangga't hindi mo ito binubuksan.",
   'Or type a city or province': 'O mag-type ng lungsod o probinsya',
@@ -1955,8 +1953,6 @@ export const tl: Record<string, string> = {
   'Not relevant to what I need': 'Hindi akma sa kailangan ko',
   Other: 'Iba pa',
   'Include my goal text with this report': 'Isama ang teksto ng layunin ko sa ulat na ito',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang nakatalagang tagasuri lamang ang makakakita nito. Huwag itong lagyan ng tsek kung may personal na impormasyon ang layunin mo.',
   'Send report': 'Ipadala ang ulat',
   'Thanks for your feedback.': 'Salamat sa iyong feedback.',
   'Report sent for review.': 'Naipadala ang ulat para suriin.',
@@ -2053,8 +2049,8 @@ export const tl: Record<string, string> = {
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Nauuna ang mas maiikling biyahe. Umaangat ang sentrong may bukas na scholarship o mas mataas na demand kaysa sa sentrong halos kapareho ang biyahe, gayundin ang sentro ng pagtatasa kapag ayon sa TSP profile mo ay maaaring handa ka na.',
   'Sample data': 'Halimbawang datos',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Tantiya lamang ang oras ng biyahe mula sa tuwid na layo para sa demo sa Disyembre 2, hindi sukat ng aktwal na ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Tantiya lamang ang oras ng biyahe mula sa tuwid na layo, hindi sukat ng aktwal na ruta.',
   'No center offers this qualification yet.': 'Wala pang sentrong nag-aalok ng kwalipikasyong ito.',
   'Share your location or type a city to see the centers ranked for you.':
     'Ibahagi ang lokasyon mo o mag-type ng lungsod para makita ang mga sentrong inayos para sa iyo.',
@@ -2262,4 +2258,31 @@ export const tl: Record<string, string> = {
   'No job records here yet: missing data, not low demand.':
     'Wala pang tala ng trabaho rito: kulang na datos, hindi mababang demand.',
   'Few openings for {0} here.': 'Kaunti ang bakante para sa {0} dito.',
+  // The last step of a search: feedback under a center's route.
+  'How did we do?': 'Kumusta ang karanasan mo?',
+  'Did this help you find a center?': 'Nakatulong ba ito para makahanap ka ng center?',
+  'Not at all': 'Hindi talaga',
+  'A little': 'Kaunti',
+  Okay: 'Ayos lang',
+  Helpful: 'Nakatulong',
+  'Very helpful': 'Malaking tulong',
+  'Will you go to this center?': 'Pupunta ka ba sa center na ito?',
+  'Yes, I will go': 'Oo, pupunta ako',
+  Maybe: 'Siguro',
+  'What is stopping you?': 'Ano ang pumipigil sa iyo?',
+  'Too far': 'Malayo',
+  'Too expensive': 'Mahal o may bayad',
+  'Schedule doesn’t fit': 'Hindi swak ang schedule',
+  'Not what I’m looking for': 'Hindi ito ang hinahanap ko',
+  'Something else': 'Iba pa',
+  'Anything you want to tell us? (optional)': 'May gusto ka bang sabihin? (hindi kailangan)',
+  'Please don’t include your name, phone number or address.':
+    'Huwag isama ang iyong pangalan, numero ng telepono o address.',
+  'Send feedback': 'Ipadala ang sagot',
+  'Answer saved.': 'Nai-save ang sagot.',
+  'Thank you! Your feedback was recorded.': 'Salamat po! Naitala na ang iyong sagot.',
+  'Only TESDA Track administrators will see it. Leave this unchecked if your goal contains personal information.':
+    'Ang mga administrator lang ng TESDA Track ang makakakita nito. Huwag itong lagyan ng tsek kung may personal na impormasyon ang iyong layunin.',
+  'Administrators can read reports about suggestions and learners’ feedback on centers here.':
+    'Dito mababasa ng mga administrator ang mga ulat tungkol sa mga mungkahi at ang puna ng mga mag-aaral sa mga center.',
 }

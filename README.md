@@ -575,11 +575,14 @@ selected reason and public catalog identifiers. The goal is included only when
 the learner explicitly opts in. Ratings never contain goal text. Neither
 submission records the learner's account or location.
 
-Apply the normal database migrations for the per-result feedback table. Set
-`SUGGESTION_FEEDBACK_OWNER_ID` to the assigned active TESDA-TRACK account's UUID.
-That account can open the inbox at `/feedback/reports` with its existing role.
-Reports can queue before an owner is configured. The inbox is restricted to
-the assigned account and does not send email notifications.
+Apply the normal database migrations for the per-result feedback table. Anyone
+can give feedback, signed in or not, with no setup. Only administrators can read
+it, in the Admin dashboard's **Learner feedback** section
+(`/admin?section=learner-feedback`; the old `/feedback/reports` address opens it):
+wrong-suggestion reports, with goal text only when the learner chose to share it,
+and the end-of-search center visit feedback (satisfaction, whether the learner
+will go, why not, and comments). Learners never see each other's feedback, and
+it does not send email notifications.
 
 At the end of Find my pathway (the React app), under the recommendation, learners are asked **"Are you satisfied
 with this recommendation?"** with Yes and No. After No they can pick one optional reason: the wrong qualification, a
@@ -845,7 +848,7 @@ an administrator's email (as `username`) and password. Then use the admin endpoi
 - **Directions:** the API asks an OSRM router for road routes (`GET /api/v1/routes`) and adds an estimated
   flight for long trips, so the router sees the server's address, not the learner's. `ROUTING_URL` picks the
   router (see `.env.example`); set it empty to turn Directions off, and the app links to Google Maps instead.
-  The learner's location is rounded to about 1 km first and never logged. Directions also start from a typed
+  The learner's location is rounded to about 100 m first and never logged. Directions also start from a typed
   place (or its pin) when location sharing is off.
 - **Typed places:** with location sharing off, the Career Map suggests cities, municipalities and provinces as
   the learner types, from a list bundled with the app (`frontend/src/features/training/data/places.json`), so

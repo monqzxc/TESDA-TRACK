@@ -256,11 +256,36 @@ export interface paths {
         };
         /**
          * Suggestion Reports
-         * @description The named AI owner's inbox, including goal text only when explicitly shared.
+         * @description Administrators only (the Admin dashboard's Learner feedback): reports, with goal text only when shared.
          */
         get: operations["suggestion_reports_api_v1_feedback_suggestions_reports_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visit Feedback
+         * @description Administrators only: end-of-search feedback: totals, the most-answered centers, and the latest answers.
+         */
+        get: operations["visit_feedback_api_v1_feedback_visits_get"];
+        put?: never;
+        /**
+         * Give Visit Feedback
+         * @description The last step of a search: how satisfied the learner is, whether they will go to the center, why not, and a
+         *     comment. Sending the same receipt again replaces the answers, so they can be saved one tap at a time.
+         */
+        post: operations["give_visit_feedback_api_v1_feedback_visits_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7329,6 +7354,141 @@ export interface components {
             /** Requirements */
             requirements?: components["schemas"]["Prerequisite"][];
         };
+        /** VisitCenterSummary */
+        VisitCenterSummary: {
+            /**
+             * Center Kind
+             * @enum {string}
+             */
+            center_kind: "training" | "assessment";
+            /** Center Key */
+            center_key: string;
+            /** Center Name */
+            center_name: string;
+            /** Answers */
+            answers: number;
+            /** Average Rating */
+            average_rating: number;
+            /**
+             * Going
+             * @description Answers of "yes"
+             */
+            going: number;
+        };
+        /**
+         * VisitFeedbackCreate
+         * @description The learner's answers at the end of a search. Sent again, with the same receipt, as they add more.
+         */
+        VisitFeedbackCreate: {
+            /**
+             * Receipt
+             * Format: uuid4
+             */
+            receipt: string;
+            /**
+             * Center Kind
+             * @enum {string}
+             */
+            center_kind: "training" | "assessment";
+            /** Center Key */
+            center_key: string;
+            /** Qualification Code */
+            qualification_code?: string | null;
+            /**
+             * Rating
+             * @description 1 = not helpful at all, 5 = very helpful
+             */
+            rating: number;
+            /**
+             * Decision
+             * @description Will the learner go to this center?
+             */
+            decision?: ("yes" | "maybe" | "no") | null;
+            /**
+             * Reason
+             * @description With "maybe" or "no" only: why not
+             */
+            reason?: ("too_far" | "cost" | "schedule" | "not_what_i_need" | "other") | null;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Routed
+             * @description The route was shown, or Google Maps opened, before answering
+             */
+            routed: boolean;
+        };
+        /** VisitFeedbackInbox */
+        VisitFeedbackInbox: {
+            summary: components["schemas"]["VisitFeedbackSummary"];
+            /** Entries */
+            entries: components["schemas"]["VisitFeedbackPublic"][];
+        };
+        /** VisitFeedbackPublic */
+        VisitFeedbackPublic: {
+            /**
+             * Receipt
+             * Format: uuid
+             */
+            receipt: string;
+            /**
+             * Center Kind
+             * @enum {string}
+             */
+            center_kind: "training" | "assessment";
+            /** Center Key */
+            center_key: string;
+            /** Center Name */
+            center_name: string;
+            /** Qualification Code */
+            qualification_code: string | null;
+            /** Rating */
+            rating: number;
+            /** Decision */
+            decision: ("yes" | "maybe" | "no") | null;
+            /** Reason */
+            reason: ("too_far" | "cost" | "schedule" | "not_what_i_need" | "other") | null;
+            /** Comment */
+            comment: string | null;
+            /** Routed */
+            routed: boolean;
+            /** Signed In */
+            signed_in: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** VisitFeedbackSummary */
+        VisitFeedbackSummary: {
+            /** Answers */
+            answers: number;
+            /** Average Rating */
+            average_rating: number | null;
+            /**
+             * Decisions
+             * @description yes, maybe, no and unanswered
+             */
+            decisions: {
+                [key: string]: number;
+            };
+            /** Reasons */
+            reasons: {
+                [key: string]: number;
+            };
+            /** Comments */
+            comments: number;
+            /**
+             * Centers
+             * @description The 10 centers with the most answers
+             */
+            centers: components["schemas"]["VisitCenterSummary"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -7831,6 +7991,89 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    visit_feedback_api_v1_feedback_visits_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitFeedbackInbox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_visit_feedback_api_v1_feedback_visits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitFeedbackCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such center or qualification */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This receipt was already used for another center */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many answers from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

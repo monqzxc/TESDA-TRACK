@@ -17,7 +17,7 @@ export function ScholarshipSampleNote({
       (!qualificationCode || program.qualification.code === qualificationCode),
   )
   return sample ? (
-    <span className="block text-12 leading-[1.5] font-normal wrap-anywhere text-muted">
+    <span className="block text-11 leading-[1.4] font-normal wrap-anywhere text-muted opacity-70">
       {copy.training.programs.sampleScholarship}
     </span>
   ) : null

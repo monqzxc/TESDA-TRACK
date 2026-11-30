@@ -331,9 +331,9 @@ def test_the_origin_is_rounded_before_it_is_sent_or_cached():
     response_cache = DictCache()
     precise = {"latitude": 15.471234, "longitude": 120.586789}
     directions(client, response_cache, precise, TARLAC_CENTER)
-    assert all("120.590000,15.470000;" in url for url in asked), "the router gets about a kilometre, no finer"
-    assert round_origin(precise) == {"latitude": 15.47, "longitude": 120.59}
-    nearby = {"latitude": 15.468, "longitude": 120.5912}  # the same rounded place: the cached routes serve it
+    assert all("120.587000,15.471000;" in url for url in asked), "the router gets about 100 m, no finer"
+    assert round_origin(precise) == {"latitude": 15.471, "longitude": 120.587}
+    nearby = {"latitude": 15.4708, "longitude": 120.5872}  # the same rounded place: the cached routes serve it
     asked.clear()
     directions(client, response_cache, nearby, TARLAC_CENTER)
     assert asked == []

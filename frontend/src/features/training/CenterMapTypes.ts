@@ -59,6 +59,11 @@ export interface CenterMapProps {
   demandFocus?: (Point & { regionCode: string }) | null
   /** Where the map's status line ends, from the map's top (0 without one): a page's card can sit below it. */
   onStatusReach?: (bottom: number) => void
+  /**
+   * A route is drawing and the page's panels have folded away for it: the route is framed on the whole map. Once it
+   * turns false, the route is framed again beside the panels (clear of the controls on the right).
+   */
+  routeWide?: boolean
   /** A searched place's dot was dragged: measure from where it was dropped. Without it, the dot stays put. */
   onMoveReference?: (point: Point) => void
 }

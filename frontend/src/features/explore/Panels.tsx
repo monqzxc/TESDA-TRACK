@@ -13,6 +13,7 @@ import { button } from '../../styles/buttons.ts'
 import { useFinderStore } from '../finder/store.ts'
 import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestionFeedback.tsx'
 import { SuggestionFeedback } from '../suggestion-feedback/SuggestionFeedback.tsx'
+import { VisitFeedback } from '../suggestion-feedback/VisitFeedback.tsx'
 import { DemandPanel } from './DemandPanel.tsx'
 import { GuidedResults } from './GuidedResults.tsx'
 import { PlaceField } from './PlaceField.tsx'
@@ -515,6 +516,8 @@ function CenterRow({
   qualification,
   strong = false,
   recommended = false,
+  detail,
+  flush = false,
   onSelect,
 }: {
   center: Center
@@ -524,6 +527,10 @@ function CenterRow({
   strong?: boolean
   /** Recommended to the learner for the qualification in focus: starred, as its pin is. */
   recommended?: boolean
+  /** One more meta line under the trip, e.g. how many qualifications the center offers. */
+  detail?: string
+  /** A row of a grouped list: no box of its own, the list's card and dividers separate the rows. */
+  flush?: boolean
   onSelect: (id: string, code?: string) => void
 }) {
   const copy = useCopy().explore
@@ -531,11 +538,16 @@ function CenterRow({
   return (
     <div
       className={cx(
-        'flex min-w-0 flex-col overflow-hidden rounded-12 border',
-        strong ? 'border-good-ink/15 bg-good-bg' : 'border-transparent bg-soft',
-        lift,
-        'hover:border-hover-border hover:bg-surface hover:shadow-[0_8px_20px_-10px_rgb(var(--track-shadow-rgb)/0.4)]',
-        'motion-safe:hover:scale-[1.015] motion-safe:active:scale-[0.99]',
+        'flex min-w-0 flex-col overflow-hidden',
+        flush
+          ? 'transition-colors duration-150 hover:bg-soft/70'
+          : cx(
+              'rounded-12 border',
+              strong ? 'border-good-ink/15 bg-good-bg' : 'border-transparent bg-soft',
+              lift,
+              'hover:border-hover-border hover:bg-surface hover:shadow-[0_8px_20px_-10px_rgb(var(--track-shadow-rgb)/0.4)]',
+              'motion-safe:hover:scale-[1.015] motion-safe:active:scale-[0.99]',
+            ),
       )}
     >
       <Button
@@ -558,6 +570,12 @@ function CenterRow({
             </span>
           )}
           <TripMeta center={center} />
+          {detail && (
+            <span className="mt-0.5 flex items-center gap-1 text-13 leading-[1.4] text-muted">
+              <Icon name="book" />
+              {detail}
+            </span>
+          )}
           {recommended && (
             <span className={cx(tag, 'mt-1.5 mr-1.5 bg-[#fdecc8] py-1 font-bold text-[#7a4a05]')}>
               <Icon name="star" />
@@ -579,7 +597,7 @@ function CenterRow({
         />
       </Button>
       <CenterSuggestionFeedback
-        compact
+        compact={flush ? 'flush' : true}
         center={center}
         qualificationCode={code}
         goal={search?.chosen ? undefined : search?.query}
@@ -683,7 +701,7 @@ export function NearbyPanel({
     ]).size
   const recommended = new Set(explore.recommendedIds)
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="m-0 flex items-center gap-1.5 text-13 font-semibold text-ink">
         <Icon name="pin" className="text-blue" />
         {copy.eyebrow(explore.reference.mine ? copy.you : explore.reference.label)}
@@ -703,20 +721,24 @@ export function NearbyPanel({
               </p>
             )}
             {nearest.length ? (
-              nearest.map((center) => (
-                <div key={center.id}>
-                  <CenterRow
-                    center={center}
-                    recommended={recommended.has(center.id)}
-                    onSelect={onSelect}
-                  />
-                  {offered(center) > 0 && (
-                    <p className="mt-1 mb-0 pl-3 text-12 text-muted">
-                      {copy.offers(offered(center))}
-                    </p>
-                  )}
-                </div>
-              ))
+              <ul
+                className={cx(
+                  card,
+                  'm-0 list-none divide-y divide-border overflow-hidden p-0 shadow-[0_1px_2px_rgb(var(--track-shadow-rgb)/0.06)]',
+                )}
+              >
+                {nearest.map((center) => (
+                  <li key={center.id}>
+                    <CenterRow
+                      flush
+                      center={center}
+                      recommended={recommended.has(center.id)}
+                      detail={offered(center) > 0 ? copy.offers(offered(center)) : undefined}
+                      onSelect={onSelect}
+                    />
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className={note}>{copy.none}</p>
             )}
@@ -1992,6 +2014,11 @@ export function CenterCard({
   const directions = cx(button({ variant: 'primary', height: 44 }), 'w-full')
   // Keep the list's estimate visible; the route below explains its different method and rounded starting point.
   const routed = Boolean(routeFrom && point && config?.routing_enabled)
+  // The last step of a search: once the learner has seen the route (or opened Google Maps), ask how it went. It stays
+  // after the route is hidden, and takes the place of the "Was this helpful?" strip so they're asked once.
+  const [visitAskedFor, setVisitAskedFor] = useState<string | null>(null)
+  const askVisit = routed || visitAskedFor === center.id
+  const visitAsked = () => setVisitAskedFor(center.id)
 
   return (
     <article className="flex flex-col gap-3">
@@ -2033,12 +2060,14 @@ export function CenterCard({
 
         <div className="flex flex-col gap-3 p-4">
           <FoldedProvenance value={center.provenance} />
-          <CenterSuggestionFeedback
-            center={center}
-            qualificationCode={code ?? undefined}
-            goal={search?.chosen ? undefined : search?.query}
-            scope={search?.feedbackScope}
-          />
+          {!askVisit && (
+            <CenterSuggestionFeedback
+              center={center}
+              qualificationCode={code ?? undefined}
+              goal={search?.chosen ? undefined : search?.query}
+              scope={search?.feedbackScope}
+            />
+          )}
           {(center.kind === 'assessment' || scholarship) && (
             <div className="flex flex-wrap gap-1.5">
               {center.kind === 'assessment' ? (
@@ -2109,28 +2138,54 @@ export function CenterCard({
             </div>
           )}
 
-          {/* Directions hand off to Google Maps, or the phone's map app, in a new tab (US-0001 AC3,
-              QA-2026-11-23-EXP8). The route drawn on this map is its own button under it. */}
-          {point && (
-            <a
-              className={directions}
-              href={googleMapsDirections(point)}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={en.training.center.googleMapsHelp}
-            >
-              <Icon name="directions" />
-              {copy.directions}
-            </a>
+          {/* Get directions draws the route on the map, animated out to the center, and hides it again. Without the
+              learner's location it hands off to Google Maps in a new tab (US-0001 AC3). */}
+          {point && canRoute && config?.routing_enabled ? (
+            <>
+              <Button
+                className={directions}
+                onPress={
+                  routed
+                    ? () => {
+                        visitAsked()
+                        onHideRoute()
+                      }
+                    : onRoute
+                }
+              >
+                <Icon name={routed ? 'close' : 'directions'} />
+                {routed ? copy.hideRoute : copy.directions}
+              </Button>
+              <a
+                className={cx(button({ variant: 'tertiary', text: 13 }), 'self-start')}
+                href={googleMapsDirections(point)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={en.training.center.googleMapsHelp}
+                onClick={visitAsked}
+              >
+                <Icon name="external" />
+                {en.training.center.googleMaps}
+              </a>
+            </>
+          ) : (
+            point && (
+              <a
+                className={directions}
+                href={googleMapsDirections(point)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={en.training.center.googleMapsHelp}
+                onClick={visitAsked}
+              >
+                <Icon name="directions" />
+                {copy.directions}
+              </a>
+            )
           )}
-          {point && canRoute && config?.routing_enabled && (
-            <Button
-              className={cx(button({ variant: 'secondary', height: 44 }), 'w-full')}
-              onPress={routed ? onHideRoute : onRoute}
-            >
-              <Icon name={routed ? 'close' : 'route'} />
-              {routed ? copy.hideRoute : copy.route}
-            </Button>
+
+          {askVisit && (
+            <VisitFeedback center={center} qualificationCode={code ?? undefined} routed />
           )}
 
           {readiness && openPathway && (

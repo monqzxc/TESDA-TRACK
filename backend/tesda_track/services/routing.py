@@ -29,10 +29,10 @@ PROFILES = {"car": "routed-car", "bike": "routed-bike", "foot": "routed-foot"}
 USER_AGENT = "TESDA-TRACK learner portal (training center directions)"
 NO_ROUTE = "No road route was found to this center. Google Maps may know another way to get there."
 UNAVAILABLE = "Directions can't be loaded right now. Try again shortly, or open Google Maps."
-# Two decimals of a degree is about 1 km: what the Streamlit app keeps of a learner's location and sends to the
-# router. Finer than the ranking audit's one decimal (services.ranking.LOCATION_DECIMALS, about 11 km), which
-# would start a route to a nearby center several kilometres from the learner.
-ORIGIN_DECIMALS = 2
+# Three decimals of a degree is about 100 m: enough for a route to start within a block of the learner, not enough to
+# find their door. (Two decimals, about 1 km, started routes far enough off to look wrong on the map.) Far finer than
+# the ranking audit's one decimal (services.ranking.LOCATION_DECIMALS, about 11 km).
+ORIGIN_DECIMALS = 3
 # The longest a request waits for its turn at the router. Past this the API answers 429 rather than holding the
 # learner, and the request isn't sent.
 MAX_WAIT_SECONDS = 10

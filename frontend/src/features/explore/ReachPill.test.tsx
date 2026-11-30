@@ -12,7 +12,9 @@ beforeEach(() => {
 describe('the distance pill', () => {
   it('shows the current reach', () => {
     render(<ReachPill />)
-    expect(screen.getByRole('button', { name: 'How far can you go? Near me · 10 km' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'How far can you go? Near me · 10 km' }),
+    ).toBeInTheDocument()
   })
 
   it('shows the learner’s own km', () => {
@@ -29,7 +31,9 @@ describe('the distance pill', () => {
     await user.click(screen.getByRole('button', { name: /^How far can you go\?/ }))
     const picker = await screen.findByRole('dialog', { name: 'How far can you go?' })
     await user.click(
-      Array.from(picker.querySelectorAll('button')).find((b) => b.textContent?.startsWith('Travel farther'))!,
+      Array.from(picker.querySelectorAll('button')).find((b) =>
+        b.textContent?.startsWith('Travel farther'),
+      )!,
     )
     expect(useExploreStore.getState()).toMatchObject({ rangeKm: 50, relocate: false })
     expect(screen.queryByRole('dialog')).toBeNull()

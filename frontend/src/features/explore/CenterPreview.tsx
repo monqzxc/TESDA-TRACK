@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   Button,
   Dialog,
@@ -14,8 +15,9 @@ import { useCopy } from '../../i18n/copy.ts'
 import { cx } from '../../lib/style.ts'
 import { button } from '../../styles/buttons.ts'
 import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestionFeedback.tsx'
+import { VisitFeedback } from '../suggestion-feedback/VisitFeedback.tsx'
 import type { ClientConfig } from '../training/api.ts'
-import { googleMapsDirections, RoutePanel } from '../training/CenterDetail.tsx'
+import { RoutePanel } from '../training/CenterDetail.tsx'
 import { placeLabel, type Center, type Point } from '../training/centers.ts'
 import { ScholarshipSummary } from '../training/ScholarshipSummary.tsx'
 import { TripMeta, useCenterDetails } from './Panels.tsx'
@@ -25,11 +27,6 @@ import { useExploreStore } from './useExplore.ts'
 // flag to raise a concern, its name and trip, then two tabs: Overview (the center's information and the travel time)
 // and Qualifications (everything it lists, the learner's matches first). Small type, like the list beside it.
 
-/** The header's look per kind of center while no photo of it is on record: a drawn sample image. */
-const sample = {
-  training: 'from-[#dbe7fb] via-[#eaf1fd] to-[#c9daf8] text-blue',
-  assessment: 'from-[#d5efe9] via-[#e8f6f2] to-[#c2e6dd] text-teal',
-} as const
 const kindLabel = {
   training: 'text-blue',
   assessment: 'text-teal',
@@ -41,42 +38,11 @@ const sectionHeading = 'm-0 flex items-center gap-1.5 text-12 font-bold text-nav
 const tab =
   'relative flex min-h-10 flex-1 cursor-pointer items-center justify-center text-13 font-semibold text-muted outline-none data-hovered:text-navy data-selected:text-navy data-focus-visible:outline-3 data-focus-visible:-outline-offset-3 data-focus-visible:outline-focus'
 
-function SampleImage({ center }: { center: Center }) {
-  const copy = useCopy().explore.preview
-  return (
-    <div
-      role="img"
-      aria-label={copy.sampleImage}
-      className={cx(
-        'relative grid h-36 place-items-center overflow-hidden bg-gradient-to-br',
-        sample[center.kind],
-      )}
-    >
-      {/* A simple building: roof, walls and windows, in the kind's color. */}
-      <svg aria-hidden="true" viewBox="0 0 160 90" className="h-24 w-auto opacity-80">
-        <path d="M20 40 80 12l60 28" fill="none" stroke="currentColor" strokeWidth="4" />
-        <rect
-          x="30"
-          y="40"
-          width="100"
-          height="44"
-          rx="3"
-          fill="currentColor"
-          fillOpacity="0.14"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        {[44, 66, 94, 116].map((x) => (
-          <rect key={x} x={x - 6} y="50" width="12" height="10" rx="1.5" fill="currentColor" />
-        ))}
-        <rect x="72" y="62" width="16" height="22" rx="2" fill="currentColor" />
-        <circle cx="80" cy="30" r="5" fill="currentColor" />
-      </svg>
-      <span className="absolute bottom-2 left-3 rounded-full bg-surface/85 px-2 py-0.5 text-11 font-semibold text-muted">
-        {copy.sampleImage}
-      </span>
-    </div>
-  )
+/** The photo every center's preview opens with; the Explore page fetches it ahead so it shows at once. */
+export const CENTER_PHOTO = '/img/centers/tesda-center.jpg'
+
+function CenterPhoto({ center }: { center: Center }) {
+  return <img src={CENTER_PHOTO} alt={center.name} className="block h-36 w-full object-cover" />
 }
 
 /** The flag over the photo: a popover with the report form (reason, then Send report). */
@@ -121,7 +87,6 @@ export function CenterPreview({
   config,
   onClose,
   onRoute,
-  onHideRoute,
   className,
 }: {
   center: Center
@@ -134,7 +99,6 @@ export function CenterPreview({
   config: ClientConfig | undefined
   onClose: () => void
   onRoute: () => void
-  onHideRoute: () => void
   className?: string
 }) {
   const en = useCopy()
@@ -146,7 +110,16 @@ export function CenterPreview({
     codes,
   )
   const routed = Boolean(routeFrom && point && config?.routing_enabled)
-  const directions = cx(button({ variant: 'primary', height: 38, text: 13 }), 'w-full')
+  const canShowRoute = Boolean(point && canRoute && config?.routing_enabled)
+  // Instead of a Get directions button, the travel times show as soon as the preview opens: once per center, so a
+  // route hidden elsewhere (the map's Hide route) stays hidden.
+  const autoRouted = useRef<string | null>(null)
+  useEffect(() => {
+    if (!canShowRoute || autoRouted.current === center.id) return
+    autoRouted.current = center.id
+    if (!routed) onRoute()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canShowRoute, center.id])
   const scholarshipPrograms = center.programs.filter(
     (program) =>
       program.scholarship_open &&
@@ -165,7 +138,7 @@ export function CenterPreview({
       )}
     >
       <div className="relative flex-none">
-        <SampleImage center={center} />
+        <CenterPhoto center={center} />
         <Button
           aria-label={copy.close}
           onPress={onClose}
@@ -253,6 +226,7 @@ export function CenterPreview({
               <Icon name="route" />
               {copy.travel}
             </h3>
+            {/* The travel time by car, bike or on foot, loaded as the preview opens (its route is drawn on the map). */}
             {routed && routeFrom && point ? (
               <div className="rounded-12 bg-panel p-2.5 text-12">
                 <RoutePanel from={routeFrom} to={point} explainEstimate />
@@ -262,29 +236,13 @@ export function CenterPreview({
             ) : (
               <p className="m-0 text-12 leading-[1.5] text-muted">{copy.noTravel}</p>
             )}
-            {/* Directions hand off to Google Maps in a new tab (US-0001 AC3); the drawn route is its own button. */}
-            {point && (
-              <a
-                className={directions}
-                href={googleMapsDirections(point)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={en.training.center.googleMapsHelp}
-              >
-                <Icon name="directions" />
-                {card.directions}
-              </a>
-            )}
-            {point && canRoute && config?.routing_enabled && (
-              <Button
-                className={cx(button({ variant: 'secondary', height: 38, text: 13 }), 'w-full')}
-                onPress={routed ? onHideRoute : onRoute}
-              >
-                <Icon name={routed ? 'close' : 'route'} />
-                {routed ? card.hideRoute : card.route}
-              </Button>
-            )}
           </section>
+
+          {/* The last step of a search: the learner has the center's details and how to get there, so ask how it
+              went and whether they'll go. Without a route to wait for, it shows at once. */}
+          {(routed || !canShowRoute) && (
+            <VisitFeedback center={center} qualificationCode={code ?? undefined} routed={routed} />
+          )}
         </TabPanel>
 
         <TabPanel

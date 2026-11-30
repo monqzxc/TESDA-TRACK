@@ -35,7 +35,7 @@ def test_sample_centers_are_labelled_and_cover_every_region(session):
         assert record.contact_email is None and record.contact_phone is None
     assert report.programs == count(session, TrainingProgram) > regions * qualifications
     assert report.schedules == count(session, AssessmentSchedule) == regions * qualifications
-    assert all(p.description.endswith("Not a real offering.") for p in session.exec(select(TrainingProgram)))
+    assert all(p.description.startswith("Sample program for ") for p in session.exec(select(TrainingProgram)))
 
 
 def test_demo_provisioning_is_opt_in_and_preserves_existing_records(session, monkeypatch):

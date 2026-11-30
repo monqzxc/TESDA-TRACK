@@ -135,11 +135,11 @@ describe('the Career Map account control, from a tablet up', () => {
     await waitFor(() => expect(avatar).toHaveFocus())
   })
 
-  it('moves the map’s own buttons down under it, and under the Filters button', async () => {
+  it('moves the map’s own buttons down under it, the Around you button and the Filters button', async () => {
     serveAccountApi()
     renderPage()
     await screen.findByRole('button', { name: 'Sign in' })
-    expect(mapShell().style.getPropertyValue('--map-controls-top')).toBe('112px')
+    expect(mapShell().style.getPropertyValue('--map-controls-top')).toBe('168px')
   })
 })
 
@@ -177,9 +177,12 @@ describe('the Career Map’s Sign in, for a guest', () => {
     serveAccountApi()
     renderPage()
 
+    // Over the map it says what it does: a small pill with the words, no round icon with a tip.
     const signIn = await screen.findByRole('button', { name: 'Sign in with TSP' })
+    expect(signIn).toHaveTextContent('Sign in with TSP')
+    expect(signIn.className).toContain('text-13')
     await hover(user, signIn)
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Sign in with TSP')
+    expect(screen.queryByRole('tooltip')).toBeNull()
     await user.click(signIn)
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'Sign in with TSP' })).toBeInTheDocument()

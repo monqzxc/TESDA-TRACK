@@ -6,6 +6,8 @@ import { FOCUS_SCALE, focusedOffset } from './dockOffset.ts'
 // The guided layout's chat: a composer with a tray tucked behind its top edge (the cards, the centers, the
 // conversation). Docked at the bottom while the learner looks at the map; focused, it grows a little and moves to
 // the middle over a dimmed map (docs/superpowers/specs/2026-11-27-explore-guided-cards-design.md, "Layout").
+// Once there are results, from a tablet up (side), it is a panel down the map's left edge instead: the tray always
+// open above the composer, nothing dimmed, so the results never cover the map.
 
 export type DockMode = 'docked' | 'focused'
 
@@ -25,6 +27,7 @@ export function ChatDock({
   tray,
   composer,
   phone,
+  side = false,
   className,
   style,
   onHeight,
@@ -36,6 +39,8 @@ export function ChatDock({
   tray: ReactNode
   composer: ReactNode
   phone: boolean
+  /** A panel down the left edge, always open: no move, no scrim, and a press outside leaves it as it is. */
+  side?: boolean
   className?: string
   style?: CSSProperties
   /** Hears the unit's height as it changes, for the room it takes over the map. */
@@ -44,10 +49,10 @@ export function ChatDock({
   const unit = useRef<HTMLDivElement>(null)
   const drag = useRef<number | null>(null)
   const heard = useRef(onHeight)
-  const isOpen = useRef(mode === 'focused')
+  const isOpen = useRef(mode === 'focused' || side)
   useEffect(() => {
     heard.current = onHeight
-    isOpen.current = mode === 'focused'
+    isOpen.current = mode === 'focused' || side
   })
   // The unit's docked place and size. offsetTop and offsetHeight ignore transforms, so the move is always worked
   // out from where it rests, even mid-move.
@@ -56,7 +61,8 @@ export function ChatDock({
   const [keyboard, setKeyboard] = useState(0)
   const [phase, setPhase] = useState<Phase>(mode === 'focused' ? 'center' : 'rest')
   const reduced = prefersReducedMotion()
-  const focused = mode === 'focused'
+  // As a side panel the tray is always open, whatever the mode says.
+  const focused = mode === 'focused' || side
 
   // A change of mode starts its move: grow (or go back) now, the second step on a timer below.
   const [seen, setSeen] = useState(focused)
@@ -122,7 +128,7 @@ export function ChatDock({
 
   // A press anywhere outside docks it; a popover opened from it (the distance picker) is part of it.
   useEffect(() => {
-    if (!focused) return
+    if (!focused || side) return
     const press = (event: PointerEvent) => {
       const target = event.target as Element | null
       if (!target || unit.current?.contains(target) || target.closest('[role="dialog"]')) return
@@ -130,7 +136,7 @@ export function ChatDock({
     }
     document.addEventListener('pointerdown', press, true)
     return () => document.removeEventListener('pointerdown', press, true)
-  }, [focused, onMode])
+  }, [focused, side, onMode])
 
   // On a phone the keyboard takes the bottom of the screen: the bar rides on top of it.
   useEffect(() => {
@@ -148,15 +154,16 @@ export function ChatDock({
   }, [phone])
 
   const offset = focusedOffset({ height: viewport }, box)
-  const transform = phone
-    ? ''
-    : phase === 'grow'
-      ? `scale(${FOCUS_SCALE})`
-      : phase === 'center'
-        ? `translateY(${Math.round(offset)}px) scale(${FOCUS_SCALE})`
-        : phase === 'return'
-          ? `translateY(0px) scale(${FOCUS_SCALE})`
-          : ''
+  const transform =
+    phone || side
+      ? ''
+      : phase === 'grow'
+        ? `scale(${FOCUS_SCALE})`
+        : phase === 'center'
+          ? `translateY(${Math.round(offset)}px) scale(${FOCUS_SCALE})`
+          : phase === 'return'
+            ? `translateY(0px) scale(${FOCUS_SCALE})`
+            : ''
   const transition = reduced
     ? 'opacity 150ms ease-out'
     : phase === 'grow'
@@ -173,7 +180,7 @@ export function ChatDock({
 
   return (
     <>
-      {focused && !phone && (
+      {focused && !phone && !side && (
         <div
           aria-hidden="true"
           data-testid="chat-dock-scrim"
@@ -189,22 +196,28 @@ export function ChatDock({
       <div
         ref={unit}
         data-testid="chat-dock"
-        data-mode={mode}
+        data-mode={side ? 'side' : mode}
         // Open, above the map's buttons too (on a phone they would sit over the tray); docked, under them.
         className={cx(
           'pointer-events-auto flex flex-col',
-          focused ? 'z-[1001]' : 'z-[995]',
+          side ? 'z-[996]' : focused ? 'z-[1001]' : 'z-[995]',
           className,
         )}
         style={{
           ...style,
           transform: transform || undefined,
-          transition,
+          transition: side ? undefined : transition,
           transformOrigin: 'bottom center',
           ['--dock-keyboard' as string]: `${keyboard}px`,
         }}
       >
-        <div className="mx-6 -mb-4 flex min-h-0 flex-col rounded-t-20 bg-soft pb-4">
+        <div
+          className={cx(
+            'flex min-h-0 flex-col bg-soft',
+            // As a side panel the tray fills the height above the composer.
+            side ? '-mb-4 flex-1 rounded-t-22 pb-4' : 'mx-6 -mb-4 rounded-t-20 pb-4',
+          )}
+        >
           <button
             type="button"
             aria-expanded={focused}
@@ -226,6 +239,7 @@ export function ChatDock({
           <div
             inert={!focused}
             className={cx(
+              side && 'flex-1',
               'grid min-h-0 transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
               focused ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
             )}
@@ -235,16 +249,18 @@ export function ChatDock({
               className={cx(
                 'min-h-0 overflow-y-auto overscroll-contain px-3',
                 // On a phone, what is left above the keyboard, the composer and the bottom margin.
-                phone
-                  ? 'max-h-[min(65dvh,calc(100dvh-var(--dock-keyboard,0px)-15rem))]'
-                  : 'max-h-[calc(100dvh-16rem)]',
+                side
+                  ? 'h-full'
+                  : phone
+                    ? 'max-h-[min(65dvh,calc(100dvh-var(--dock-keyboard,0px)-15rem))]'
+                    : 'max-h-[calc(100dvh-16rem)]',
               )}
             >
               <div className="pb-3">{tray}</div>
             </div>
           </div>
         </div>
-        <div className="relative rounded-22 border border-border bg-surface shadow-[0_18px_48px_-18px_rgb(var(--track-shadow-rgb)/0.35)]">
+        <div className="relative shrink-0 rounded-22 border border-border bg-surface shadow-[0_18px_48px_-18px_rgb(var(--track-shadow-rgb)/0.35)]">
           {composer}
         </div>
       </div>

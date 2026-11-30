@@ -13,7 +13,7 @@ export function CenterSuggestionFeedback({
   qualificationCode?: string
   goal?: string | null
   scope?: string
-  compact?: boolean | 'inset' | 'report'
+  compact?: boolean | 'inset' | 'report' | 'flush'
   onCancel?: () => void
 }) {
   return (

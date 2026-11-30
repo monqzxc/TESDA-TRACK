@@ -450,8 +450,8 @@ export const hil: Record<string, string> = {
   'Assessment centers': 'Mga sentro sang pagtasa',
   'In demand jobs': 'Mga trabaho nga in demand',
   'Open Location?': 'Abrihan ang lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Tuguti ang imo ginbanabana nga lokasyon agod makita anay ang pinakamalapit nga mga sentro. Ginpalapit ini sa mga 1 km kag indi gid ginatipigan. Mabaylo mo ini bisan san-o.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Tuguti ang imo ginbanabana nga lokasyon agod makita anay ang pinakamalapit nga mga sentro. Ginpalapit ini sa mga 100 m kag indi gid ginatipigan. Mabaylo mo ini bisan san-o.',
   'Yes, open it': 'Huo, abrihi',
   'Not now': 'Indi anay',
   'From your TSP profile': 'Halin sa imo TSP profile',
@@ -506,8 +506,8 @@ export const hil: Record<string, string> = {
     'Ang iban sini nga mga yunit yara sa mga sertipiko nga nag-expire na. Ang sentro sang pagtasa ang magakumpirma kon ano ang maisip.',
   'Share my location': 'Ipaambit ang akon lokasyon',
   'Finding your approximate location…': 'Ginapangita ang imo ginbanabana nga lokasyon…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · ginbanabana, ginpalapit sa mga 1 km kag wala ginatipigan.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · ginbanabana, ginpalapit sa mga 100 m kag wala ginatipigan.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Wala sing ginapaambit tubtob nga i-on mo ini.',
   'Or type a city or province': 'Ukon mag-type sang siyudad ukon probinsya',
@@ -792,7 +792,6 @@ export const hil: Record<string, string> = {
     'Banabana halin sa {0} sa tunga sang mga paluparan, indi iskedyul sang eroplano: usisaa ang mga airline para sa flight kag plete. Hatagi sang tion ang pagkadto sa paluparan ({1} halin sa imo), check-in, kag pagbiyahe sang {2} pakadto sa sentro.',
   'Directions can’t be loaded right now. Try again shortly, or open Google Maps.':
     'Indi makarga ang direksyon subong. Tilawi liwat sa malip-ot nga tion, ukon abrihi ang Google Maps.',
-  'Sample data for the December 2 demo': 'Sample nga datos para sa demo sa Disyembre 2',
   'Map of training and assessment centers': 'Mapa sang mga sentro sang pagbansay kag pagtasa',
   'No centers match this search yet.': 'Wala pa sing sentro nga tugma sa sini nga pagpangita.',
   'Centers couldn’t be loaded. Try again from the list.':
@@ -841,8 +840,6 @@ export const hil: Record<string, string> = {
   Other: 'Iban pa',
   'Include my goal text with this report':
     'Iupod ang teksto sang akon tulumuron sa sini nga report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang gintudlo nga tagausisa lang ang makakita sini. Indi pag-tsekan kon may personal nga impormasyon ang imo tulumuron.',
   'Send report': 'Ipadala ang report',
   'Thanks for your feedback.': 'Salamat sa imo feedback.',
   'Report sent for review.': 'Napadala ang report para usisaon.',
@@ -934,8 +931,6 @@ export const hil: Record<string, string> = {
   '1 center shown': '1 ka sentro ang ginapakita',
   '{0} centers shown': '{0} ka sentro ang ginapakita',
   'Centers within {0} km: {1}': 'Mga sentro sa sulod sang {0} km: {1}',
-  'Sample centers for the December 2 demo. These are not an official TESDA list: names, places and schedules are made up.':
-    'Mga sample nga sentro para sa demo sa Disyembre 2. Indi ini opisyal nga lista sang TESDA: ginhimo-himo lang ang mga ngalan, lugar kag iskedyul.',
   'Sample data for demonstration, not an official TESDA record. Confirm real services with TESDA.':
     'Sample nga datos para sa demonstrasyon, indi opisyal nga rekord sang TESDA. Kumpirmaha ang matuod nga serbisyo sa TESDA.',
   // Career Map: place search, pin, Skill Passport ranking and suggestion reasons.
@@ -989,8 +984,8 @@ export const hil: Record<string, string> = {
     'Nagauna ang mas malip-ot nga biyahe. Ang sentro nga may bukas nga scholarship ukon mas madamo nga demand nagasaka sa ibabaw sang isa nga pareho ang biyahe.',
   'Shorter trips rank first. A center with an open scholarship or more demand moves above one with a similar trip, and so does an assessment center when your TSP profile suggests you may be ready.':
     'Nagauna ang mas malip-ot nga biyahe. Ang sentro nga may bukas nga scholarship ukon mas madamo nga demand nagasaka sa ibabaw sang isa nga pareho ang biyahe, kag amo man ang assessment center kon nagapakita ang imo TSP profile nga mahimo nga handa ka na.',
-  'Travel times are estimated from straight-line distance for the December 2 demo, not measured routes.':
-    'Gintantiya ang oras sang biyahe halin sa tadlong nga kalayuon para sa demo sa Disyembre 2, indi gintakos nga ruta.',
+  'Travel times are estimated from straight-line distance, not measured routes.':
+    'Gintantiya ang oras sang biyahe halin sa tadlong nga kalayuon, indi gintakos nga ruta.',
   'No center offers this qualification yet.':
     'Wala pa sang sentro nga nagatanyag sini nga kwalipikasyon.',
   'Share your location or type a city to see the centers ranked for you.':

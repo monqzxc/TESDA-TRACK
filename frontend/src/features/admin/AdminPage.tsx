@@ -23,6 +23,7 @@ import { RecommendationAnalytics } from '../reports/RecommendationAnalytics.tsx'
 import { McpToolSelector, toolTitle } from './McpToolSelector.tsx'
 import { OccupationMappingReview } from './OccupationMappingReview.tsx'
 import { McpActivity } from './McpActivity.tsx'
+import { LearnerFeedbackReview } from '../suggestion-feedback/SuggestionReportInbox.tsx'
 import {
   adminUsersQuery,
   assignRole,
@@ -55,8 +56,19 @@ import {
 } from '../reports/api.ts'
 
 type Section =
-  'labor-market' | 'overview' | 'learners' | 'rbac' | 'mcp' | 'mcp-activity' | 'recommendations' | 'feedback'
+  | 'labor-market'
+  | 'overview'
+  | 'learners'
+  | 'rbac'
+  | 'mcp'
+  | 'mcp-activity'
+  | 'recommendations'
+  | 'feedback'
+  | 'learner-feedback'
 // Each section needs the permission its own endpoints are guarded by, so an account only sees what it can use.
+/** A section only the administrator role opens, whatever other permissions an account has. */
+const ADMIN_ONLY = 'admin'
+
 const SECTIONS: readonly { id: Section; label: string; icon: IconName; permission: string }[] = [
   { id: 'overview', label: 'Overview', icon: 'bars', permission: 'reports:read' },
   { id: 'learners', label: 'Users', icon: 'person', permission: 'users:manage' },
@@ -65,7 +77,14 @@ const SECTIONS: readonly { id: Section; label: string; icon: IconName; permissio
   { id: 'mcp-activity', label: 'MCP Activity', icon: 'bars', permission: 'mcp:manage' },
   { id: 'recommendations', label: 'Recommendation', icon: 'compass', permission: 'reports:read' },
   { id: 'feedback', label: 'Feedback', icon: 'growth', permission: 'reports:read' },
-  { id: 'labor-market', label: 'Occupation mappings', icon: 'briefcase', permission: 'labor-market:review' },
+  // Learners' comments and shared goals: administrators only, like its endpoints.
+  { id: 'learner-feedback', label: 'Learner feedback', icon: 'chat', permission: ADMIN_ONLY },
+  {
+    id: 'labor-market',
+    label: 'Occupation mappings',
+    icon: 'briefcase',
+    permission: 'labor-market:review',
+  },
 ]
 const ACCESS_LABELS: Record<string, string> = {
   'catalog:read': 'Read catalog and service listings',
@@ -87,10 +106,12 @@ const td = 'border-b border-rule px-3 py-3 text-14 text-navy align-top'
 export default function AdminPage() {
   const en = useCopy()
 
-  const { can, isSignedIn } = useAuth()
+  const { can, isAdmin, isSignedIn } = useAuth()
   const [params, setParams] = useSearchParams()
   const requested = params.get('section') as Section | null
-  const sections = SECTIONS.filter((item) => can(item.permission))
+  const sections = SECTIONS.filter((item) =>
+    item.permission === ADMIN_ONLY ? isAdmin : can(item.permission),
+  )
   // A section the account cannot open falls back to the first one it can, so a shared link never dead-ends.
   const section = sections.some((item) => item.id === requested) ? requested! : sections[0]?.id
 
@@ -210,6 +231,7 @@ export default function AdminPage() {
       {section === 'mcp-activity' && <McpActivity />}
       {section === 'recommendations' && <RecommendationManagement />}
       {section === 'feedback' && <FeedbackManagement />}
+      {section === 'learner-feedback' && <LearnerFeedbackReview />}
     </>
   )
 }

@@ -29,7 +29,7 @@ interface Props {
    * "this is a suggestion" note, which the list around the cards then shows once. 'report': the report form alone,
    * open, as a flag button's popover shows it.
    */
-  compact?: boolean | 'inset' | 'report'
+  compact?: boolean | 'inset' | 'report' | 'flush'
   /** report: the form was cancelled. */
   onCancel?: () => void
 }
@@ -202,9 +202,11 @@ function FeedbackForm({
           ? 'gap-2'
           : compact === 'inset'
             ? 'gap-2 border-t border-rule pt-2.5'
-            : compact
-              ? 'gap-2 border-t border-rule bg-tint/40 px-3 py-2'
-              : 'gap-2 border-t border-rule pt-3',
+            : compact === 'flush'
+              ? 'gap-2 px-3 pb-2.5'
+              : compact
+                ? 'gap-2 border-t border-rule bg-tint/40 px-3 py-2'
+                : 'gap-2 border-t border-rule pt-3',
       )}
     >
       {reportOnly ? (

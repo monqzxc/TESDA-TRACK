@@ -28,6 +28,13 @@ import {
   useMap,
 } from 'react-leaflet'
 import { Icon } from '../../components/Icon.tsx'
+import {
+  CITY_HIGHLIGHT,
+  PROVINCE_HIGHLIGHT,
+  cityAt,
+  provinceOf,
+  useCityBoundaries,
+} from './cityMap.ts'
 import { useCopy } from '../../i18n/copy.ts'
 import { readItem, writeItem } from '../../lib/storage.ts'
 import { cx } from '../../lib/style.ts'
@@ -275,6 +282,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
             onCopied={(message) => setStatus({ message })}
           />
         )}
+        <CityHighlight center={points.find((center) => center.id === props.selectedId) ?? null} />
         <ReferenceDot reference={props.reference} onMove={props.onMoveReference} />
         {props.demandAreas && (
           <DemandAreas
@@ -292,6 +300,8 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
             travelMode={props.travelMode}
             onTravelMode={props.onTravelMode}
             inset={inset}
+            wide={props.routeWide}
+            fromPin={Boolean(props.reference?.mine)}
           />
         )}
         {!props.demandAreas && props.placeRegion && (
@@ -313,7 +323,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
       {shownStatus && (
         <p
           ref={statusRef}
-          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[70px] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-800 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
+          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[var(--map-account-room,70px)] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-800 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
           role="status"
         >
           {shownStatus}
@@ -378,7 +388,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
         </Popover>
       </MenuTrigger>
       <div
-        className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px]"
+        className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px]"
         aria-hidden={props.demandAreas ? undefined : true}
       >
         {props.demandAreas ? (
@@ -708,6 +718,54 @@ function WheelZoomOnFocus() {
   return null
 }
 
+/** The selected center's province and city, each outlined with a soft fill under the pins. */
+function CityHighlight({ center }: { center: Center | null }) {
+  const cities = useCityBoundaries(center !== null)
+  const city = useMemo(
+    () =>
+      center && center.latitude !== null && center.longitude !== null
+        ? cityAt({ latitude: center.latitude, longitude: center.longitude }, cities.data)
+        : null,
+    [center, cities.data],
+  )
+  const province = useMemo(() => provinceOf(city, cities.data), [city, cities.data])
+  if (!city) return null
+  return (
+    <>
+      <GeoJSON
+        key={`province-${city.properties.psgc}`}
+        data={province}
+        interactive={false}
+        style={(feature) =>
+          feature?.geometry.type === 'MultiPolygon'
+            ? {
+                stroke: false,
+                fillColor: PROVINCE_HIGHLIGHT.color,
+                fillOpacity: PROVINCE_HIGHLIGHT.fillOpacity,
+              }
+            : {
+                color: PROVINCE_HIGHLIGHT.color,
+                weight: PROVINCE_HIGHLIGHT.lineWidth,
+                opacity: PROVINCE_HIGHLIGHT.lineOpacity,
+              }
+        }
+      />
+      <GeoJSON
+        key={city.properties.psgc}
+        data={city}
+        interactive={false}
+        style={{
+          color: CITY_HIGHLIGHT.color,
+          weight: CITY_HIGHLIGHT.lineWidth,
+          opacity: CITY_HIGHLIGHT.lineOpacity,
+          fillColor: CITY_HIGHLIGHT.color,
+          fillOpacity: CITY_HIGHLIGHT.fillOpacity,
+        }}
+      />
+    </>
+  )
+}
+
 /** The centers' pins, clustered, each with its popup. The selected one is larger and opens its popup. */
 function Pins({
   points,
@@ -987,12 +1045,19 @@ function RouteLayer({
   travelMode,
   onTravelMode,
   inset,
+  wide = false,
+  fromPin = false,
 }: {
   route: MapRoute
   travelMode: TravelMode
   onTravelMode: (mode: TravelMode) => void
   inset: number
+  /** The page's panels have folded away for the drawing route: frame it on the whole map. */
+  wide?: boolean
+  /** The route is from the learner's own location: its dotted start begins at their "you are here" pin. */
+  fromPin?: boolean
 }) {
+  const live = useTrainingStore((state) => (state.useLocation ? state.livePoint : null))
   const en = useCopy()
   const copy = en.training.map
 
@@ -1019,12 +1084,14 @@ function RouteLayer({
     }
   }, [hasRoutes, map])
 
-  // Fitted once per set of routes; choosing a mode restyles them without moving the map.
-  const fitted = useRef<unknown>(null)
+  // Fitted once per set of routes, and again as the page's panels fold away for it and come back; otherwise choosing
+  // a mode restyles them without moving the map.
+  const fitted = useRef<{ data: unknown; wide: boolean } | null>(null)
   useEffect(() => {
     const data = directions.data
-    if (!data?.routes.length || fitted.current === data) return
-    fitted.current = data
+    if (!data?.routes.length) return
+    if (fitted.current?.data === data && fitted.current.wide === wide) return
+    fitted.current = { data, wide }
     map.closePopup()
     const corners: L.LatLngTuple[] = [
       [route.from.latitude, route.from.longitude],
@@ -1032,18 +1099,22 @@ function RouteLayer({
       ...data.routes.flatMap((option) => option.path as L.LatLngTuple[]),
     ]
     map.fitBounds(L.latLngBounds(corners), {
-      paddingTopLeft: [inset + 56, 56],
-      paddingBottomRight: [56, 56],
+      paddingTopLeft: [(wide ? 0 : inset) + 56, 56],
+      // Clear of the map's button column on the right.
+      paddingBottomRight: [wide ? 56 : 70, 56],
       maxZoom: 16,
     })
-  }, [directions.data, map, route, inset])
+  }, [directions.data, map, route, inset, wide])
 
   if (!options.length) return null
   // The chosen route last, so it's drawn on top.
   const ordered = [...options].sort(
     (a, b) => Number(a.mode === selected) - Number(b.mode === selected),
   )
-  const origin: L.LatLngTuple = [route.from.latitude, route.from.longitude]
+  // The route starts from the location rounded to about 100 m (all the router is told); its dotted start joins
+  // it to the "you are here" pin, drawn finer, so the route doesn't seem to start somewhere else.
+  const origin: L.LatLngTuple =
+    fromPin && live ? [live.latitude, live.longitude] : [route.from.latitude, route.from.longitude]
   const destination: L.LatLngTuple = [route.to.latitude, route.to.longitude]
   const drawing = options.find((option) => option.mode === selected)
   if (drawing && drawn < 1) {
@@ -1056,10 +1127,9 @@ function RouteLayer({
           interactive={false}
           pathOptions={{
             color: COLORS.training,
-            weight: 3,
-            dashArray: '1 7',
-            lineCap: 'round',
-            opacity: 0.8,
+            weight: 4,
+            dashArray: '6 6',
+            opacity: 0.9,
           }}
         />
         <Polyline
@@ -1105,10 +1175,9 @@ function RouteLayer({
                 interactive={false}
                 pathOptions={{
                   color: COLORS.training,
-                  weight: 3,
-                  dashArray: '1 7',
-                  lineCap: 'round',
-                  opacity: chosen ? 0.8 : 0,
+                  weight: 4,
+                  dashArray: '6 6',
+                  opacity: chosen ? 0.9 : 0,
                 }}
               />
             ))}
