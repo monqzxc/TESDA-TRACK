@@ -68,7 +68,10 @@ describe('ChatDock', () => {
     render(<Harness />)
     await userEvent.click(screen.getByRole('button', { name: '7 results' }))
     expect(mode()).toBe('focused')
-    expect(screen.getByRole('button', { name: '7 results' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: '7 results' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
   })
 
   it('pointerdown outside docks', () => {

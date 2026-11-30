@@ -95,7 +95,9 @@ describe('ProvinceJobs', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getAllByText(/San Jose City · Typically ₱18,000 a month/)[0]).toBeVisible()
     expect(screen.getAllByText(`Qualification: ${SMAW}`).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Nearest center: Center baguio · 72.5 km · .* · Baguio City/)[0]).toBeVisible()
+    expect(
+      screen.getAllByText(/Nearest center: Center baguio · 72.5 km · .* · Baguio City/)[0],
+    ).toBeVisible()
     expect(screen.getByText('Job postings on PhilJobNet, Nov 1, 2026')).toBeVisible()
   })
 
@@ -119,7 +121,9 @@ describe('ProvinceJobs', () => {
 
   it('is hidden when training is near or the place is unknown', () => {
     const near = [center('near', 3, 'Nueva Ecija', 'Carranglan')]
-    expect(renderWithQuery(<ProvinceJobs explore={explore(near)} />).container).toBeEmptyDOMElement()
+    expect(
+      renderWithQuery(<ProvinceJobs explore={explore(near)} />).container,
+    ).toBeEmptyDOMElement()
     expect(
       renderWithQuery(<ProvinceJobs explore={explore(far, false)} />).container,
     ).toBeEmptyDOMElement()

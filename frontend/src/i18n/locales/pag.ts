@@ -445,8 +445,8 @@ export const pag: Record<string, string> = {
   'Assessment centers': 'Saray sentro na panageksamin',
   'In demand jobs': 'Saray trabaho ya in demand',
   'Open Location?': 'Ibukas so lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Pasiyaen so tantiya ya lokasyon mo pian nanengneng mo an mauna iray sankaasinggeran a sentro. Itantiya ed antikey 1 km tan ag nisemper ya isalimbeng. Nayarian mon baloen anggan kapigan.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Pasiyaen so tantiya ya lokasyon mo pian nanengneng mo an mauna iray sankaasinggeran a sentro. Itantiya ed antikey 100 m tan ag nisemper ya isalimbeng. Nayarian mon baloen anggan kapigan.',
   'Yes, open it': 'On, ibukas',
   'Not now': 'Ag ni natan',
   'From your TSP profile': 'Manlapud TSP profile mo',
@@ -501,8 +501,8 @@ export const pag: Record<string, string> = {
     'Arum ed saraya ya yunit et wala ed saray sertipiko ya asumpal la. Say sentro na panageksamin so mangikumpirma no antoy nibilang.',
   'Share my location': 'Iburay so lokasyon ko',
   'Finding your approximate location…': 'Anaanapen so tantiya ya lokasyon mo…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · tantiya, antikey 1 km, tan ag nisalimbeng.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · tantiya, antikey 100 m, tan ag nisalimbeng.',
   'Off. Nothing is shared until you turn this on.': 'Off. Anggapoy niburay anggad ag mo ibukas.',
   'Or type a city or province': 'O man-type na siudad o probinsya',
   'For example: Manila, Cebu, Laguna': 'Alimbawa: Manila, Cebu, Laguna',

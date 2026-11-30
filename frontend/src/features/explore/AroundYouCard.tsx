@@ -71,6 +71,11 @@ export interface AroundYouCardProps {
   style?: CSSProperties
   /** How tall the open card may grow, over the map. */
   bodyStyle?: CSSProperties
+  /**
+   * Over the map as a round button in the map's button column (above Filters), the card opening to its left, so
+   * the map and a route stay in view until the learner asks for it.
+   */
+  icon?: boolean
 }
 
 const surface =
@@ -96,6 +101,7 @@ export function AroundYouCard({
   className,
   style,
   bodyStyle,
+  icon = false,
 }: AroundYouCardProps) {
   const copy = useCopy().explore.aroundYou
   const bodyId = useId()
@@ -108,6 +114,98 @@ export function AroundYouCard({
   }
   const phone = variant === 'sheet'
   const title = plan.pillPlace ? copy.pill(plan.pillPlace) : copy.nationwide
+  const body = (
+    <div
+      id={bodyId}
+      className={cx(
+        'grid gap-3 px-3 pb-3 motion-safe:animate-pop',
+        !phone && 'overflow-y-auto overscroll-contain',
+      )}
+      style={bodyStyle}
+    >
+      {plan.blocks.map((block) => (
+        <AreaSection
+          key={`${block.kind}:${block.area.region}:${block.area.province}`}
+          block={block}
+          catalog={catalog}
+          phone={phone}
+          onDetail={openDetail}
+        />
+      ))}
+      {plan.elsewhere && (
+        <Elsewhere
+          {...plan.elsewhere}
+          phone={phone}
+          onProvince={onProvince}
+          onQualification={onQualification}
+        />
+      )}
+      {plan.hint && <p className="m-0 text-12 leading-[1.5] text-muted">{copy.hint}</p>}
+    </div>
+  )
+  const detail = (
+    <AroundYouDetail
+      trail={trail}
+      area={detailArea}
+      catalog={catalog}
+      centers={centers}
+      onTrail={setTrail}
+      onQualification={onQualification}
+      onCenter={onCenter}
+    />
+  )
+  if (icon)
+    return (
+      <div className={cx('min-w-0 text-ink', className)} style={style}>
+        <Button
+          aria-label={title}
+          aria-expanded={open}
+          aria-controls={open ? bodyId : undefined}
+          onPress={() => onOpenChange(!open)}
+          className={cx(
+            'map-control grid size-10.5 cursor-pointer place-items-center rounded-12 border-0 bg-surface text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.12)]',
+            'transition-[transform,background-color,color] duration-150 ease-out data-hovered:bg-soft data-pressed:bg-chip motion-safe:data-pressed:scale-95',
+            'aria-expanded:bg-navy aria-expanded:text-surface',
+            focusRing,
+          )}
+        >
+          <Icon name={plan.pillPlace ? 'pin' : 'growth'} size={18} />
+        </Button>
+        {open && (
+          // Beside the button column, its top level with the button.
+          <section
+            aria-label={copy.label}
+            className={cx(
+              surface,
+              'absolute top-0 right-[56px] flex w-[300px] flex-col rounded-12 motion-safe:animate-pop',
+            )}
+          >
+            <div className="flex min-h-11 items-center gap-2 pr-1 pl-3">
+              <Icon
+                name={plan.pillPlace ? 'pin' : 'growth'}
+                size={17}
+                className="shrink-0 text-blue"
+              />
+              <span className="min-w-0 flex-1 truncate text-14 font-semibold text-navy">
+                {title}
+              </span>
+              <Button
+                aria-label={copy.close}
+                onPress={() => onOpenChange(false)}
+                className={cx(
+                  'grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted data-hovered:bg-soft data-hovered:text-navy',
+                  focusRing,
+                )}
+              >
+                <Icon name="close" size="0.9rem" />
+              </Button>
+            </div>
+            {body}
+          </section>
+        )}
+        {detail}
+      </div>
+    )
   return (
     <section
       aria-label={copy.label}
@@ -146,44 +244,8 @@ export function AroundYouCard({
           )}
         />
       </Button>
-      {open && (
-        <div
-          id={bodyId}
-          className={cx(
-            'grid gap-3 px-3 pb-3 motion-safe:animate-pop',
-            !phone && 'overflow-y-auto overscroll-contain',
-          )}
-          style={bodyStyle}
-        >
-          {plan.blocks.map((block) => (
-            <AreaSection
-              key={`${block.kind}:${block.area.region}:${block.area.province}`}
-              block={block}
-              catalog={catalog}
-              phone={phone}
-              onDetail={openDetail}
-            />
-          ))}
-          {plan.elsewhere && (
-            <Elsewhere
-              {...plan.elsewhere}
-              phone={phone}
-              onProvince={onProvince}
-              onQualification={onQualification}
-            />
-          )}
-          {plan.hint && <p className="m-0 text-12 leading-[1.5] text-muted">{copy.hint}</p>}
-        </div>
-      )}
-      <AroundYouDetail
-        trail={trail}
-        area={detailArea}
-        catalog={catalog}
-        centers={centers}
-        onTrail={setTrail}
-        onQualification={onQualification}
-        onCenter={onCenter}
-      />
+      {open && body}
+      {detail}
     </section>
   )
 }

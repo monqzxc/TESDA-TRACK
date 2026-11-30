@@ -300,6 +300,8 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
             travelMode={props.travelMode}
             onTravelMode={props.onTravelMode}
             inset={inset}
+            wide={props.routeWide}
+            fromPin={Boolean(props.reference?.mine)}
           />
         )}
         {!props.demandAreas && props.placeRegion && (
@@ -386,7 +388,7 @@ export default function CenterMapLeaflet(props: CenterMapProps) {
         </Popover>
       </MenuTrigger>
       <div
-        className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px]"
+        className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-wrap gap-[22px] rounded-14 bg-surface px-[18px] py-[11px] text-[12.5px] text-navy shadow-[0_4px_14px_rgb(var(--track-shadow-rgb)/0.1)] [--intro-order:6] max-sm:gap-3 max-sm:px-3 max-sm:py-[9px] max-sm:text-[11.5px] [[data-legend-center]_&]:right-[var(--map-overlay-right,0px)] [[data-legend-center]_&]:mx-auto [[data-legend-center]_&]:w-fit"
         aria-hidden={props.demandAreas ? undefined : true}
       >
         {props.demandAreas ? (
@@ -1043,12 +1045,19 @@ function RouteLayer({
   travelMode,
   onTravelMode,
   inset,
+  wide = false,
+  fromPin = false,
 }: {
   route: MapRoute
   travelMode: TravelMode
   onTravelMode: (mode: TravelMode) => void
   inset: number
+  /** The page's panels have folded away for the drawing route: frame it on the whole map. */
+  wide?: boolean
+  /** The route is from the learner's own location: its dotted start begins at their "you are here" pin. */
+  fromPin?: boolean
 }) {
+  const live = useTrainingStore((state) => (state.useLocation ? state.livePoint : null))
   const en = useCopy()
   const copy = en.training.map
 
@@ -1075,12 +1084,14 @@ function RouteLayer({
     }
   }, [hasRoutes, map])
 
-  // Fitted once per set of routes; choosing a mode restyles them without moving the map.
-  const fitted = useRef<unknown>(null)
+  // Fitted once per set of routes, and again as the page's panels fold away for it and come back; otherwise choosing
+  // a mode restyles them without moving the map.
+  const fitted = useRef<{ data: unknown; wide: boolean } | null>(null)
   useEffect(() => {
     const data = directions.data
-    if (!data?.routes.length || fitted.current === data) return
-    fitted.current = data
+    if (!data?.routes.length) return
+    if (fitted.current?.data === data && fitted.current.wide === wide) return
+    fitted.current = { data, wide }
     map.closePopup()
     const corners: L.LatLngTuple[] = [
       [route.from.latitude, route.from.longitude],
@@ -1088,18 +1099,22 @@ function RouteLayer({
       ...data.routes.flatMap((option) => option.path as L.LatLngTuple[]),
     ]
     map.fitBounds(L.latLngBounds(corners), {
-      paddingTopLeft: [inset + 56, 56],
-      paddingBottomRight: [56, 56],
+      paddingTopLeft: [(wide ? 0 : inset) + 56, 56],
+      // Clear of the map's button column on the right.
+      paddingBottomRight: [wide ? 56 : 70, 56],
       maxZoom: 16,
     })
-  }, [directions.data, map, route, inset])
+  }, [directions.data, map, route, inset, wide])
 
   if (!options.length) return null
   // The chosen route last, so it's drawn on top.
   const ordered = [...options].sort(
     (a, b) => Number(a.mode === selected) - Number(b.mode === selected),
   )
-  const origin: L.LatLngTuple = [route.from.latitude, route.from.longitude]
+  // The route starts from the location rounded to about 100 m (all the router is told); its dotted start joins
+  // it to the "you are here" pin, drawn finer, so the route doesn't seem to start somewhere else.
+  const origin: L.LatLngTuple =
+    fromPin && live ? [live.latitude, live.longitude] : [route.from.latitude, route.from.longitude]
   const destination: L.LatLngTuple = [route.to.latitude, route.to.longitude]
   const drawing = options.find((option) => option.mode === selected)
   if (drawing && drawn < 1) {
@@ -1112,10 +1127,9 @@ function RouteLayer({
           interactive={false}
           pathOptions={{
             color: COLORS.training,
-            weight: 3,
-            dashArray: '1 7',
-            lineCap: 'round',
-            opacity: 0.8,
+            weight: 4,
+            dashArray: '6 6',
+            opacity: 0.9,
           }}
         />
         <Polyline
@@ -1161,10 +1175,9 @@ function RouteLayer({
                 interactive={false}
                 pathOptions={{
                   color: COLORS.training,
-                  weight: 3,
-                  dashArray: '1 7',
-                  lineCap: 'round',
-                  opacity: chosen ? 0.8 : 0,
+                  weight: 4,
+                  dashArray: '6 6',
+                  opacity: chosen ? 0.9 : 0,
                 }}
               />
             ))}

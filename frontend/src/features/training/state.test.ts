@@ -57,8 +57,8 @@ describe('the learner’s location', () => {
     expect(useTrainingStore.getState()).toMatchObject({
       useLocation: true,
       locating: false,
-      // About 1 km, for distances and the API's questions; about 100 m for the pin only.
-      location: { latitude: 14.55, longitude: 121.02 },
+      // About 100 m, for the pin, distances and the API's questions alike.
+      location: { latitude: 14.555, longitude: 121.024 },
       livePoint: { latitude: 14.555, longitude: 121.024, accuracyM: 25 },
     })
 
@@ -79,14 +79,13 @@ describe('the learner’s location', () => {
     expect(useTrainingStore.getState().livePoint).toBe(livePoint)
     expect(useTrainingStore.getState().location).toBe(location)
 
-    at(14.5532, 121.0221) // About 300 m away, in the same rounded kilometre.
+    at(14.5532, 121.0221) // About 300 m away: the pin and the rounded location both move.
     expect(useTrainingStore.getState().livePoint).toEqual({
       latitude: 14.553,
       longitude: 121.022,
       accuracyM: 30,
     })
-    // The rounded location keeps its identity, so what depends on it isn't asked again.
-    expect(useTrainingStore.getState().location).toBe(location)
+    expect(useTrainingStore.getState().location).toEqual({ latitude: 14.553, longitude: 121.022 })
 
     at(14.6, 121.1)
     expect(useTrainingStore.getState().location).toEqual({ latitude: 14.6, longitude: 121.1 })
@@ -141,7 +140,7 @@ describe('the learner’s location', () => {
     useTrainingStore.getState().pauseWatch()
     expect(clearWatch).toHaveBeenCalledWith(7)
     // The location stays as it last was.
-    expect(useTrainingStore.getState().location).toEqual({ latitude: 14.55, longitude: 121.02 })
+    expect(useTrainingStore.getState().location).toEqual({ latitude: 14.555, longitude: 121.024 })
 
     useTrainingStore.getState().resumeWatch()
     expect(watchPosition).toHaveBeenCalledTimes(2)

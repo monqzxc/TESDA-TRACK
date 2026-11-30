@@ -25,7 +25,7 @@ const PAGE_SIZE = 100
 const MAX_PAGES = 10
 
 /**
- * Where to look: the learner's own location (already rounded to about 1 km), and how far around it, or every
+ * Where to look: the learner's own location (already rounded to about 100 m), and how far around it, or every
  * distance (null). The API leaves its query strings with a location out of its logs.
  */
 export interface Nearby extends Point {

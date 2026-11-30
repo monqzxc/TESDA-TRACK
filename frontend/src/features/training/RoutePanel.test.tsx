@@ -9,7 +9,7 @@ import { useTrainingStore } from './state.ts'
 const from = { latitude: 14.5995, longitude: 120.9842 }
 const to = { latitude: 14.5983, longitude: 120.9808 }
 const explanation =
-  'Road route, without traffic. Its starting point is rounded to about 1 km for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.'
+  'Road route, without traffic. Its starting point is rounded to about 100 m for privacy, so distance and time may differ from the straight-line estimate in the list and map popup.'
 
 beforeEach(() => {
   useTrainingStore.setState({ travelMode: 'car' })

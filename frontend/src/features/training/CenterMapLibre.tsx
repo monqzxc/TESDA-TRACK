@@ -394,17 +394,22 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       ? `${route.from.latitude},${route.from.longitude}>${route.to.latitude},${route.to.longitude}:${chosen}`
       : null,
   )
+  // The dotted start joins the "you are here" pin to the route: the route itself starts from the location rounded to
+  // about 100 m (all the router is told), so without it the route would seem to start somewhere else.
+  const startLat = mineAt?.latitude ?? route?.from.latitude
+  const startLng = mineAt?.longitude ?? route?.from.longitude
   const routesData = useMemo(() => {
     if (!route || !options.length) return EMPTY_OVERLAYS.routes
-    if (drawn >= 1) return routeFeatures(route, options, chosen)
+    const fromPin = { ...route, from: { latitude: startLat!, longitude: startLng! } }
+    if (drawn >= 1) return routeFeatures(fromPin, options, chosen)
     // While it draws: the chosen line only, up to where it has reached, with its dotted start from the learner.
     const drawing = options.filter((option) => option.mode === chosen)
     const partial = drawing.map((option) => ({ ...option, path: partialPath(option.path, drawn) }))
-    const data = routeFeatures(route, partial, chosen)
+    const data = routeFeatures(fromPin, partial, chosen)
     return { ...data, features: data.features.slice(0, 2) }
     // The route's ends are in its directions; the route object itself is new on every render of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options, chosen, drawn])
+  }, [options, chosen, drawn, startLat, startLng])
   const labels = useMemo(() => (drawn >= 1 ? routeLabels(options) : []), [options, drawn])
 
   // The popup. The selected center shows in it, as on the Leaflet map, until it's closed; a pin or cluster opened on
@@ -1164,27 +1169,32 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
     map.once('moveend', keepPopupInView)
   }, [ready, selectedId, focus, hasRoute, keepPopupInView])
 
-  // The routes: fitted once per set of directions; choosing a mode restyles them without moving the map. (The popup
-  // closes as the route appears: a route has the view to itself.)
-  const fitted = useRef<unknown>(null)
+  // The routes: fitted once per set of directions, and again as the page's panels fold away for a drawing route
+  // (the whole route on the whole map) and come back (the route beside them, clear of the controls on the right).
+  // Otherwise choosing a mode restyles them without moving the map. (The popup closes as the route appears: a route
+  // has the view to itself.)
+  const routeWide = Boolean(props.routeWide)
+  const fitted = useRef<{ data: unknown; wide: boolean } | null>(null)
   useEffect(() => {
     const map = mapRef.current
     const data = directions.data
-    if (!ready || !map || !route || !data?.routes.length || fitted.current === data) return
-    fitted.current = data
+    if (!ready || !map || !route || !data?.routes.length) return
+    const previous = fitted.current
+    if (previous?.data === data && previous.wide === routeWide) return
+    fitted.current = { data, wide: routeWide }
     const element = map.getContainer()
+    const size = { width: element.clientWidth, height: element.clientHeight }
     map.fitBounds(boundsOf(routeCorners(route, data.routes)), {
-      padding: overlayPadding(
-        { width: element.clientWidth, height: element.clientHeight },
-        latest.current.inset,
-        48,
-      ),
+      padding: routeWide
+        ? overlayPadding(size, 0, 48)
+        : overlayPadding(size, latest.current.inset, 48, latest.current.edges.right),
       maxZoom: 16,
-      ...motion(latest.current.reducedMotion),
+      // Moving over beside the panels as they come back: slower, alongside them.
+      ...motion(latest.current.reducedMotion, previous?.data === data ? 1200 : 700),
     })
     // The route's ends are in its directions; the route object itself is new on every render of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, directions.data])
+  }, [ready, directions.data, routeWide])
 
   // The popup: MapLibre's frame, holding the content rendered below, kept clear of the panel and the controls.
   useEffect(() => {
@@ -1554,7 +1564,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         {threeD && <NorthButton mapRef={mapRef} ready={ready} reducedMotion={reducedMotion} />}
       </div>
 
-      <div className="map-legend-box intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6]">
+      <div className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6] [[data-legend-center]_&]:right-[var(--map-overlay-right,0px)] [[data-legend-center]_&]:mx-auto [[data-legend-center]_&]:w-fit [[data-legend-center]_&]:items-center">
         {logo && (
           // MapTiler's free plan asks maps that use it to show its logo.
           <a

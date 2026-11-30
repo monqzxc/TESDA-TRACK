@@ -57,7 +57,7 @@ interface TrainingState {
   /** The page has asked for the location on its own during this visit, which it does only once. */
   askedOnOpen: boolean
   /**
-   * Their approximate location (rounded to about 1 km), once the browser shares it: what distances, areas and the
+   * Their approximate location (rounded to about 100 m), once the browser shares it: what distances, areas and the
    * API's questions are worked out from.
    */
   location: Point | null
@@ -106,8 +106,8 @@ interface TrainingState {
   setTravelMode: (mode: TravelMode) => void
 }
 
-/** Two decimal places: about 1 km, as the page promises. */
-const round = (value: number) => Math.round(value * 100) / 100
+/** Three decimal places: about 100 m, as the page promises; close enough for a route to start near the learner. */
+const round = (value: number) => Math.round(value * 1000) / 1000
 /** A pin the learner placed themselves: three decimal places, about 100 m, so it doesn't jump when dropped. */
 const roundPin = (value: number) => Math.round(value * 1000) / 1000
 /** Smaller moves are the browser's jitter: the pin, and the queries that depend on the location, stay put. */

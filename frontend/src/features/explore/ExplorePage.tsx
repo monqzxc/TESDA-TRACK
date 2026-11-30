@@ -13,7 +13,15 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { Button, Input, Label, SearchField, ToggleButton } from 'react-aria-components'
+import {
+  Button,
+  Input,
+  Label,
+  SearchField,
+  ToggleButton,
+  Tooltip,
+  TooltipTrigger,
+} from 'react-aria-components'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useQualifications } from '../../api/queries.ts'
 import { failureMessage } from '../../auth/fields.tsx'
@@ -88,8 +96,12 @@ function useHeight(): [(node: HTMLElement | null) => void, number] {
 const TABLET_UP = '(min-width: 769px)'
 /** The account button over the map (42px, as the map's own buttons) and the 14px gap under it. */
 const ACCOUNT_ROOM = 56
+/** The guided chat as a panel down the map's left edge, once there are results (wider than the 360px panels). */
+const SIDE_DOCK_WIDTH = 440
 /** The Filters button under it, the same size and gap: the map's own buttons start below both. */
 const FILTERS_ROOM = 56
+/** The "Around you" button above Filters (the skills list and the classic panel): the same size and gap. */
+const AROUND_ROOM = 56
 // The guided layout's three view toggles under Filters: three 40px buttons, 8px apart, and 16px after.
 const VIEWS_ROOM = 3 * 40 + 2 * 8 + 16
 // The docked chat's bottom margin from a tablet up: 10% of the window (the user's layout, 2026-11-27).
@@ -98,6 +110,8 @@ const DOCK_MARGIN = 0.1
 const AROUND_BOTTOM_CLEAR = 52 + 28 + 44 + 12
 const SHEET_DISMISS_DISTANCE = 48
 const SHEET_TAP_TOLERANCE = 10
+/** How long a tap on the map waits before folding the floating panel, so a tap on a pin can open its center first. */
+const MAP_FOLD_DELAY_MS = 150
 
 /** Whether the window is a tablet's width or more, where the results are a panel beside the map, not a sheet. */
 function useTabletUp() {
@@ -413,7 +427,6 @@ export default function ExplorePage() {
   const panelCenter = previewFloats ? null : selected
   // The analysis takes the panel as a center does; a center opened over it comes first, and Back returns to it.
   const analysisOpen = Boolean(arrival?.exploreAnalysis && focusCode && !selected)
-  const showFilters = view !== 'demand'
   // The filters that are on, for the Filters button's badge (the type is the chips, counted by Clear all only).
   const activeFilters = [
     regionFilter,
@@ -422,6 +435,12 @@ export default function ExplorePage() {
     explore.placeText.trim(),
     explore.relocate || explore.rangeKm !== REACH_KM.near,
   ].filter(Boolean).length
+  // The skills list from a tablet up: before a search it floats in the middle of the map, as the guided layout's
+  // chat does; once there are results it slides into the full-height panel at the top left, so the map stays in view.
+  // A chip (Training, Assessment, In demand) or a filter turned on counts as results too: the panel moves left then.
+  const searchFloats =
+    list && tabletUp && !search && !selected && !analysisOpen && view === 'all' && !activeFilters
+  const showFilters = view !== 'demand'
 
   // Directions start where distances do: the learner's location, or the place they typed (or its pin).
   const origin = reference ? { latitude: reference.latitude, longitude: reference.longitude } : null
@@ -439,9 +458,51 @@ export default function ExplorePage() {
           kind: selected.kind,
         }
       : null
+  // A route on the map: the chips move to icons in the button column under Filters and the legend hides, so the
+  // route has the map to itself.
+  const routeFocus = Boolean(route && selected)
+  const routeViews = routeFocus && !guided && tabletUp
   const intro = useRouteIntro(route && selected ? `${selected.id}:${travelMode}` : null)
   // While a route draws the search bar stays, but the panel under it folds down to it, and opens again with the reveal.
   const folded = collapsed || intro === 'hidden'
+  // While the panel floats in the middle, a tap on the map (not a drag, not one of its buttons) folds it down to its
+  // search row, as Show less does. The fold waits a beat: a tap on a pin opens that center instead, which moves the
+  // panel out of the middle and cancels it. (The demand view never floats it: a tap there picks a region.)
+  const mapArea = useRef<HTMLDivElement>(null)
+  const foldOnMap = searchFloats && !collapsed
+  useEffect(() => {
+    const node = mapArea.current
+    if (!node || !foldOnMap) return
+    let start: { id: number; x: number; y: number } | null = null
+    let timer = 0
+    const down = (event: PointerEvent) => {
+      start =
+        event.isPrimary && event.button === 0
+          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+          : null
+    }
+    const up = (event: PointerEvent) => {
+      const from = start
+      start = null
+      if (!from || from.id !== event.pointerId) return
+      const moved = Math.hypot(event.clientX - from.x, event.clientY - from.y)
+      const target = event.target as Element | null
+      if (
+        moved > SHEET_TAP_TOLERANCE ||
+        target?.closest('button, a, input, select, [role="dialog"], [role="menu"]')
+      )
+        return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => fold(false), MAP_FOLD_DELAY_MS)
+    }
+    node.addEventListener('pointerdown', down, true)
+    node.addEventListener('pointerup', up, true)
+    return () => {
+      window.clearTimeout(timer)
+      node.removeEventListener('pointerdown', down, true)
+      node.removeEventListener('pointerup', up, true)
+    }
+  }, [foldOnMap])
 
   const select = (
     id: string,
@@ -529,12 +590,20 @@ export default function ExplorePage() {
           }),
     [view, learnerId, liveRegion, liveProvince, homeProvince, searchCodes],
   )
-  const [aroundOpen, setAroundOpen] = useAroundYouOpen(tabletUp)
+  // Folded to its button until the learner opens it, so the map and a route stay in view.
+  const [aroundOpen, setAroundOpen] = useAroundYouOpen(false)
   const aroundFloats = Boolean(aroundPlan && tabletUp)
-  // Below the chips, and below the map's status line while it shows.
-  const [chipsRef, chipsHeight] = useHeight()
-  const [statusReach, setStatusReach] = useState(0)
-  const aroundTop = Math.max(12 + (chipsHeight || 46), statusReach) + 12
+  // A route takes the map's right side: the card folds back to its button, the Filters stay a button too.
+  const routeId = route ? selectedId : null
+  useEffect(() => {
+    if (routeId) setAroundOpen(false)
+    // Only as a route starts: the learner can open the card again over it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeId])
+  // Over the map, a button in the map's button column, under the account button and above Filters.
+  const aroundIcon = aroundFloats && !guided
+  const aroundTop = 14 + ACCOUNT_ROOM
+  const [chipsRef] = useHeight()
   const showProvince = (province: ElsewhereProvince) => {
     setDemandFocus({
       latitude: province.latitude,
@@ -547,7 +616,10 @@ export default function ExplorePage() {
   const guidedFocus = useExploreStore((state) => state.guidedFocus)
   // A region card opened in the guided layout: from a tablet up its centers sit in a panel on the left, beside the
   // docked chat, so the map stays in view (docs/superpowers/specs/2026-11-27-explore-place-focus-design.md).
-  const sidePanel = guided && tabletUp && guidedFocus?.kind === 'region'
+  // Once there are results, from a tablet up, the whole chat moves to a wider panel down the map's left edge, so
+  // what it shows never covers the map; a region's centers then show in it too.
+  const sideDock = guided && tabletUp && Boolean(search)
+  const sidePanel = guided && tabletUp && guidedFocus?.kind === 'region' && !sideDock
   // Back from a card's centers: a region card's filter goes with it.
   const guidedBack = () => {
     if (useExploreStore.getState().guidedFocus?.kind === 'region') setFilter('region', null)
@@ -592,9 +664,10 @@ export default function ExplorePage() {
         onQualification={chooseQualification}
         centers={explore.allCenters}
         onCenter={openCenter}
+        icon={variant === 'float'}
         className={
           variant === 'float'
-            ? 'intro-piece absolute right-[70px] z-[950] [--intro-order:4]'
+            ? 'intro-piece absolute right-3.5 z-[1000] [--intro-order:3]'
             : undefined
         }
         style={variant === 'float' ? { top: aroundTop } : undefined}
@@ -737,6 +810,9 @@ export default function ExplorePage() {
       data-route-intro={intro ?? undefined}
       data-plain-controls={guided || undefined}
       data-legend-top={guided || undefined}
+      // The skills list's search floating in the middle: the map's legend sits centered along the bottom.
+      data-legend-center={searchFloats || undefined}
+      data-legend-hidden={routeFocus || undefined}
       // The classic layout keeps the map's own buttons in the bottom right corner.
       data-controls-bottom={!guided || undefined}
     >
@@ -748,6 +824,7 @@ export default function ExplorePage() {
       />
 
       <div
+        ref={mapArea}
         className={cx(
           'absolute inset-0 [--center-map-height:100%]',
           // The map is the page here, not a card on it: no rounded corners, no border, no cap on a phone's height.
@@ -762,10 +839,15 @@ export default function ExplorePage() {
             ...(guided
               ? {
                   // The docked chat along the bottom; nothing on the left, the top or the right but the buttons.
-                  '--map-overlay-bottom': `${dockBottom + dockHeight}px`,
+                  '--map-overlay-bottom': sideDock ? '0px' : `${dockBottom + dockHeight}px`,
                   '--map-overlay-top': '0px',
                   '--map-status-top': '70px',
-                  '--map-overlay-inset': sidePanel ? '388px' : '0px',
+                  // The side chat: 12px + its width + 16px; the region panel: 12px + 360px + 16px.
+                  '--map-overlay-inset': sideDock
+                    ? `${SIDE_DOCK_WIDTH + 28}px`
+                    : sidePanel
+                      ? '388px'
+                      : '0px',
                   '--map-overlay-right': '0px',
                   // The account button, Filters, and (from a tablet up) the view toggles, then the map's own.
                   '--map-controls-top': `${ACCOUNT_ROOM + (showFilters ? FILTERS_ROOM : 0) + (tabletUp ? VIEWS_ROOM : 0)}px`,
@@ -777,14 +859,14 @@ export default function ExplorePage() {
                   // With a center's preview beside it: 12px + 360px + 12px + 380px + 16px.
                   '--map-overlay-inset': previewFloats
                     ? '780px'
-                    : tabletUp && !collapsed
+                    : tabletUp && !collapsed && !searchFloats
                       ? '388px'
                       : '0px',
                   // The open "Around you" card beside the map's buttons: 70px + its 300px.
                   '--map-overlay-right': aroundFloats && aroundOpen ? '370px' : '0px',
                   // From a tablet up the account button takes the top of the map's button column (on a phone it
                   // sits in the search bar instead), then the Filters button: the rest move down under them.
-                  '--map-controls-top': `${(tabletUp ? ACCOUNT_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0)}px`,
+                  '--map-controls-top': `${(tabletUp ? ACCOUNT_ROOM : 0) + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0) + (routeViews ? VIEWS_ROOM : 0)}px`,
                 }),
           } as CSSProperties
         }
@@ -818,6 +900,9 @@ export default function ExplorePage() {
               }
               radiusKm={view === 'demand' ? null : pickedRange}
               route={route}
+              // While the route draws the panels fold away: the whole route on the whole map. Once it has arrived and
+              // they come back, it moves over to the right, beside the list and the center's preview.
+              routeWide={intro === 'hidden'}
               travelMode={travelMode}
               onTravelMode={(mode) => store().setTravelMode(mode)}
               canRoute={canRoute}
@@ -841,7 +926,6 @@ export default function ExplorePage() {
                   ? demandFocus
                   : null
               }
-              onStatusReach={setStatusReach}
             />
           </Suspense>
         </LoadBoundary>
@@ -864,13 +948,15 @@ export default function ExplorePage() {
         />
       )}
 
-      {!guided && (
+      {!guided && !routeViews && (
         <Chips
           ref={chipsRef}
           view={view}
           onView={changeView}
+          // A center's details open beside the list: the chips fold to their icons, leaving the map the room.
+          iconOnly={previewFloats}
           // Beside the panel, or beside the center preview while it's open.
-          className={`intro-piece absolute top-3 right-[70px] z-[1000] hidden flex-wrap gap-3 [--intro-order:1] md:flex ${previewFloats ? 'left-[780px]' : 'left-[384px]'}`}
+          className={`intro-piece absolute top-3 right-[70px] z-[1000] hidden flex-wrap gap-3 [--intro-order:1] md:flex ${previewFloats ? 'left-[780px]' : searchFloats ? 'left-[70px] justify-center' : 'left-[384px]'}`}
         />
       )}
 
@@ -891,7 +977,9 @@ export default function ExplorePage() {
           tabletUp={tabletUp}
           active={activeFilters}
           className="intro-piece absolute right-3.5 z-[1000] [--intro-order:3]"
-          style={{ top: tabletUp ? 14 + ACCOUNT_ROOM : topReach + 14 }}
+          style={{
+            top: tabletUp ? 14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) : topReach + 14,
+          }}
           filters={{
             regions: explore.regionOptions,
             provinces: explore.provinceOptions,
@@ -909,6 +997,16 @@ export default function ExplorePage() {
         >
           {guided && !tabletUp && <ViewToggles view={view} onView={changeView} vertical={false} />}
         </MapFilters>
+      )}
+      {routeViews && (
+        <div
+          className="intro-piece absolute right-3.5 z-[1000] [--intro-order:3]"
+          style={{
+            top: 14 + ACCOUNT_ROOM + (aroundIcon ? AROUND_ROOM : 0) + (showFilters ? FILTERS_ROOM : 0),
+          }}
+        >
+          <ViewToggles view={view} onView={changeView} />
+        </div>
       )}
       {guided && tabletUp && (
         <div
@@ -948,20 +1046,31 @@ export default function ExplorePage() {
             mode={dockMode}
             onMode={setDockMode}
             phone={!tabletUp}
+            side={sideDock}
             onHeight={setDockHeight}
             className={cx(
-              'absolute mx-auto w-[calc(100%-24px)]',
+              'absolute',
+              sideDock
+                ? // Down the left edge, under the burger, the full height of the map.
+                  'top-16 bottom-3 left-3 motion-safe:animate-enter-forward'
+                : 'mx-auto w-[calc(100%-24px)]',
               // Beside the left panel while it's open, centered over the rest of the map.
-              sidePanel
-                ? 'right-0 left-[372px] md:w-[min(720px,calc(100%-372px-48px))]'
-                : 'inset-x-0 md:w-[min(720px,calc(100%-144px))]',
+              sideDock
+                ? null
+                : sidePanel
+                  ? 'right-0 left-[372px] md:w-[min(720px,calc(100%-372px-48px))]'
+                  : 'inset-x-0 md:w-[min(720px,calc(100%-144px))]',
             )}
-            style={{
-              bottom: tabletUp
-                ? `${dockBottom}px`
-                : // Above the Help button in the window's bottom corner (52px, and a 4px gap).
-                  'calc(max(12px, env(safe-area-inset-bottom) + 12px) + 56px + var(--dock-keyboard, 0px))',
-            }}
+            style={
+              sideDock
+                ? { width: SIDE_DOCK_WIDTH }
+                : {
+                    bottom: tabletUp
+                      ? `${dockBottom}px`
+                      : // Above the Help button in the window's bottom corner (52px, and a 4px gap).
+                        'calc(max(12px, env(safe-area-inset-bottom) + 12px) + 56px + var(--dock-keyboard, 0px))',
+                  }
+            }
             line={<span className="min-w-0 truncate">{dockLine}</span>}
             tray={
               <div className="flex flex-col gap-3 pt-1">
@@ -972,7 +1081,9 @@ export default function ExplorePage() {
             composer={
               <SearchBox
                 variant="chat"
-                regionCode={nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null}
+                regionCode={
+                  nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null
+                }
                 inputRef={input}
                 autoRun={runSearch}
                 menuOpen={menuOpen}
@@ -998,16 +1109,27 @@ export default function ExplorePage() {
             'pointer-events-none absolute top-0 right-0 bottom-0 left-0 z-[1000] flex flex-col',
             // From a tablet up, one card at the top left. Folded, a slim search bar; open, the search row with the
             // results under it. Only the body below the row scrolls.
-            'md:pointer-events-auto md:top-3 md:right-auto md:bottom-auto md:left-3 md:max-h-[calc(100%-1.5rem)] md:w-[360px] md:overflow-hidden md:rounded-12 md:border md:border-border md:bg-surface md:shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)]',
+            'md:pointer-events-auto md:right-auto md:overflow-hidden md:border md:border-border md:bg-surface',
+            searchFloats
+              ? // Floating in the middle of the map (the guided layout's chat): only as tall as it needs, its results
+                // under the search and scrolling inside.
+                // Its foot 20% up from the window's bottom, so results grow upward from it, stopping under the chips.
+                // A deeper, two-layer shadow lifts it off the map.
+                'md:top-auto md:bottom-[20%] md:left-1/2 md:max-h-[calc(80%-5.5rem)] md:w-[min(640px,calc(100%-160px))] md:-translate-x-1/2 md:rounded-22 md:shadow-[0_28px_64px_-16px_rgb(var(--track-shadow-rgb)/0.5),0_10px_24px_-8px_rgb(var(--track-shadow-rgb)/0.3)] motion-safe:md:animate-pop'
+              : 'md:top-3 md:bottom-auto md:left-3 md:max-h-[calc(100%-1.5rem)] md:w-[360px] md:rounded-12 md:shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)]',
+            // Moving out of the middle, once there are results (or a center): it slides into the panel's place.
+            list && !searchFloats && 'motion-safe:md:animate-enter-forward',
             // Open, it runs the map's height. The height grows and shrinks with the body below (a min-height, since a
             // height can't move to or from auto).
             'motion-reduce:transition-none md:transition-[min-height] md:duration-300 md:ease-out',
-            folded ? 'md:min-h-0' : 'md:min-h-[calc(100%-1.5rem)]',
+            folded || searchFloats ? 'md:min-h-0' : 'md:min-h-[calc(100%-1.5rem)]',
           )}
         >
           <div ref={headerRef} className="min-w-0 shrink-0">
             <SearchBox
-              regionCode={nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null}
+              regionCode={
+                nearestRegion(reference, explore.regions, explore.allCenters)?.code ?? null
+              }
               inputRef={input}
               autoRun={runSearch}
               menuOpen={menuOpen}
@@ -1422,11 +1544,14 @@ function Chips({
   view,
   onView,
   className,
+  iconOnly = false,
 }: {
   ref?: (node: HTMLElement | null) => void
   view: View
   onView: (view: View) => void
   className: string
+  /** Icons only, each named by its tip (from a tablet up, while a center's details are open). */
+  iconOnly?: boolean
 }) {
   const copy = useCopy().explore.chips
   const chips: { view: View; label: string; icon: 'learn' | 'award' | 'briefcase' }[] = [
@@ -1441,26 +1566,44 @@ function Chips({
       aria-label={copy.label}
       className={cx('pointer-events-none', className)}
     >
-      {chips.map((chip) => (
-        <ToggleButton
-          key={chip.view}
-          isSelected={view === chip.view}
-          onChange={(on) => onView(on ? chip.view : 'all')}
-          className={cx(
-            'pointer-events-auto inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-12 border px-2 text-center text-13 leading-tight font-semibold wrap-anywhere md:h-[46px] md:shrink-0 md:px-4 md:text-14 md:whitespace-nowrap',
-            '[&_svg]:shrink-0 max-md:[&_svg]:hidden',
-            'shadow-[0_1px_2px_rgb(var(--track-shadow-rgb)/0.08),0_6px_16px_-4px_rgb(var(--track-shadow-rgb)/0.24)]',
-            'transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out',
-            'data-hovered:shadow-[0_2px_4px_rgb(var(--track-shadow-rgb)/0.10),0_12px_24px_-6px_rgb(var(--track-shadow-rgb)/0.32)] motion-safe:data-pressed:scale-100 md:motion-safe:data-hovered:-translate-y-0.5 md:motion-safe:data-hovered:scale-105',
-            'data-focus-visible:outline-3 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus',
-            'border-border bg-surface text-navy data-hovered:border-hover-border',
-            'data-selected:border-navy data-selected:bg-navy data-selected:text-surface',
-          )}
-        >
-          <Icon name={chip.icon} />
-          {chip.label}
-        </ToggleButton>
-      ))}
+      {chips.map((chip) => {
+        const button = (
+          <ToggleButton
+            key={chip.view}
+            aria-label={iconOnly ? chip.label : undefined}
+            isSelected={view === chip.view}
+            onChange={(on) => onView(on ? chip.view : 'all')}
+            className={cx(
+              'pointer-events-auto inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-12 border text-center text-13 leading-tight font-semibold wrap-anywhere md:h-[46px] md:shrink-0 md:text-14 md:whitespace-nowrap',
+              iconOnly ? 'px-2 md:w-[46px] md:px-0' : 'px-2 md:px-4',
+              '[&_svg]:shrink-0 max-md:[&_svg]:hidden',
+              'shadow-[0_1px_2px_rgb(var(--track-shadow-rgb)/0.08),0_6px_16px_-4px_rgb(var(--track-shadow-rgb)/0.24)]',
+              'transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out',
+              'data-hovered:shadow-[0_2px_4px_rgb(var(--track-shadow-rgb)/0.10),0_12px_24px_-6px_rgb(var(--track-shadow-rgb)/0.32)] motion-safe:data-pressed:scale-100 md:motion-safe:data-hovered:-translate-y-0.5 md:motion-safe:data-hovered:scale-105',
+              'data-focus-visible:outline-3 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus',
+              'border-border bg-surface text-navy data-hovered:border-hover-border',
+              'data-selected:border-navy data-selected:bg-navy data-selected:text-surface',
+            )}
+          >
+            <Icon name={chip.icon} size={iconOnly ? 18 : undefined} />
+            {!iconOnly && chip.label}
+          </ToggleButton>
+        )
+        return iconOnly ? (
+          <TooltipTrigger key={chip.view} delay={300}>
+            {button}
+            <Tooltip
+              placement="bottom"
+              offset={8}
+              className="rounded-8 bg-navy px-2 py-1 text-12 font-semibold text-surface"
+            >
+              {chip.label}
+            </Tooltip>
+          </TooltipTrigger>
+        ) : (
+          button
+        )
+      })}
     </div>
   )
 }

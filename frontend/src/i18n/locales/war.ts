@@ -446,8 +446,8 @@ export const war: Record<string, string> = {
   'Assessment centers': 'Mga sentro han pagtasa',
   'In demand jobs': 'Mga trabaho nga in demand',
   'Open Location?': 'Abrihan an lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Tugoti an imo gintantya nga lokasyon basi makita anay an pinakahirani nga mga sentro. Gintatantya ini ha mga 1 km ngan diri gud gintitipigan. Mababalyuan mo ini bisan san-o.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Tugoti an imo gintantya nga lokasyon basi makita anay an pinakahirani nga mga sentro. Gintatantya ini ha mga 100 m ngan diri gud gintitipigan. Mababalyuan mo ini bisan san-o.',
   'Yes, open it': 'Oo, abrihi',
   'Not now': 'Diri anay',
   'From your TSP profile': 'Tikang ha imo TSP profile',
@@ -501,8 +501,8 @@ export const war: Record<string, string> = {
     'An iba hini nga mga yunit aada ha mga sertipiko nga nag-expire na. An sentro han pagtasa an magkukumpirma kun ano an maiihap.',
   'Share my location': 'Ipaambit an akon lokasyon',
   'Finding your approximate location…': 'Ginbibiling an imo gintantya nga lokasyon…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · gintantya, mga 1 km, ngan diri gintitipigan.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · gintantya, mga 100 m, ngan diri gintitipigan.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Waray ginpapaambit tubtob nga i-on mo ini.',
   'Or type a city or province': 'O pag-type hin syudad o probinsya',

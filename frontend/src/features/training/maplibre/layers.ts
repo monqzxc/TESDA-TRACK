@@ -337,9 +337,11 @@ function routeLayers(visible: boolean): LayerSpecification[] {
       layout: { 'line-cap': 'round', visibility },
       paint: {
         'line-color': BLUE,
-        'line-width': 3,
-        'line-opacity': 0.8,
-        'line-dasharray': [0.1, 2.4],
+        // Plain to see: the route starts up to about 100 m from the learner (their location is rounded before it's
+        // routed), and this joins them to it.
+        'line-width': 4,
+        'line-opacity': 0.9,
+        'line-dasharray': [1.5, 1.5],
       },
     },
     // The chosen route last, so it's drawn on top.

@@ -450,8 +450,8 @@ export const hil: Record<string, string> = {
   'Assessment centers': 'Mga sentro sang pagtasa',
   'In demand jobs': 'Mga trabaho nga in demand',
   'Open Location?': 'Abrihan ang lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Tuguti ang imo ginbanabana nga lokasyon agod makita anay ang pinakamalapit nga mga sentro. Ginpalapit ini sa mga 1 km kag indi gid ginatipigan. Mabaylo mo ini bisan san-o.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Tuguti ang imo ginbanabana nga lokasyon agod makita anay ang pinakamalapit nga mga sentro. Ginpalapit ini sa mga 100 m kag indi gid ginatipigan. Mabaylo mo ini bisan san-o.',
   'Yes, open it': 'Huo, abrihi',
   'Not now': 'Indi anay',
   'From your TSP profile': 'Halin sa imo TSP profile',
@@ -506,8 +506,8 @@ export const hil: Record<string, string> = {
     'Ang iban sini nga mga yunit yara sa mga sertipiko nga nag-expire na. Ang sentro sang pagtasa ang magakumpirma kon ano ang maisip.',
   'Share my location': 'Ipaambit ang akon lokasyon',
   'Finding your approximate location…': 'Ginapangita ang imo ginbanabana nga lokasyon…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · ginbanabana, ginpalapit sa mga 1 km kag wala ginatipigan.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · ginbanabana, ginpalapit sa mga 100 m kag wala ginatipigan.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Wala sing ginapaambit tubtob nga i-on mo ini.',
   'Or type a city or province': 'Ukon mag-type sang siyudad ukon probinsya',

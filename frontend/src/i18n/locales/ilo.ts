@@ -446,8 +446,8 @@ export const ilo: Record<string, string> = {
   'Assessment centers': 'Dagiti sentro ti panagsukat',
   'In demand jobs': 'Dagiti trabaho nga in demand',
   'Open Location?': 'Lukatan ti lokasion?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Ipalubos ti agarup a lokasionmo tapno makita nga umuna dagiti kaasitgan a sentro. Maipadas iti agarup 1 km ken saan a pulos nga idulin. Mabalinmo a baliwan daytoy iti aniaman nga oras.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Ipalubos ti agarup a lokasionmo tapno makita nga umuna dagiti kaasitgan a sentro. Maipadas iti agarup 100 m ken saan a pulos nga idulin. Mabalinmo a baliwan daytoy iti aniaman nga oras.',
   'Yes, open it': 'Wen, lukatan',
   'Not now': 'Saan pay ita',
   'From your TSP profile': 'Manipud iti TSP profile-mo',
@@ -502,8 +502,8 @@ export const ilo: Record<string, string> = {
     'Dadduma kadagitoy a yunit ket adda kadagiti sertipiko a nalpasen. Ti sentro ti panagsukat ti mangkumpirma no ania ti mabilang.',
   'Share my location': 'Ibingay ti lokasionko',
   'Finding your approximate location…': 'Birbiruken ti agarup a lokasionmo…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · agarup, naipadas iti agarup 1 km ken saan a naidulin.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · agarup, naipadas iti agarup 100 m ken saan a naidulin.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Awan ti maibingay agingga a i-on-mo daytoy.',
   'Or type a city or province': 'Wenno ag-type iti siudad wenno probinsia',

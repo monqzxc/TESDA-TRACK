@@ -451,8 +451,8 @@ export const bcl: Record<string, string> = {
   'Assessment centers': 'Mga sentro nin pagtasa',
   'In demand jobs': 'Mga trabahong in demand',
   'Open Location?': 'Bukasan an lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Togotan an tantyang lokasyon mo tanganing mahiling mo muna an pinakaharaning mga sentro. Itinatantya ini sa mga 1 km asin dai noarin man itinatago. Puwede mo ining baguhon noarin man.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Togotan an tantyang lokasyon mo tanganing mahiling mo muna an pinakaharaning mga sentro. Itinatantya ini sa mga 100 m asin dai noarin man itinatago. Puwede mo ining baguhon noarin man.',
   'Yes, open it': 'Iyo, bukasan',
   'Not now': 'Dai muna',
   'From your TSP profile': 'Hale sa saimong TSP profile',
@@ -506,8 +506,8 @@ export const bcl: Record<string, string> = {
     'An nagkapira sa mga yunit na ini yaon sa mga sertipikong nag-expire na. An sentro nin pagtasa an magkokompirma kun ano an mabibilang.',
   'Share my location': 'Ibahagi an sakong lokasyon',
   'Finding your approximate location…': 'Hinahanap an tantyang lokasyon mo…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · tantya, mga 1 km, asin dai itinatago.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · tantya, mga 100 m, asin dai itinatago.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Mayong ibinabahagi sagkod na dai mo ini i-on.',
   'Or type a city or province': 'O mag-type nin siyudad o probinsya',

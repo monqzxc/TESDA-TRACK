@@ -213,9 +213,7 @@ describe('the skills list', () => {
       await within(section).findByRole('button', { name: /Manila Welding Institute/ }, LONG),
     )
     const preview = await screen.findByRole('article', { name: 'Manila Welding Institute' })
-    expect(
-      within(preview).getByText('Sample data'),
-    ).toBeVisible()
+    expect(within(preview).getByText('Sample data')).toBeVisible()
     expect(preview).toHaveTextContent('Scholarship closes 2099-12-31')
     expect(preview).not.toHaveTextContent('2020-01-01')
   })
@@ -452,7 +450,9 @@ describe('the skills list', () => {
     )
     const preview = await screen.findByRole('article', { name: 'Manila Welding Institute' })
     expect(preview).toBeInTheDocument()
-    expect(within(preview).getByRole('img', { name: 'Manila Welding Institute' })).toBeInTheDocument()
+    expect(
+      within(preview).getByRole('img', { name: 'Manila Welding Institute' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Overview', selected: true })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Center information' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Travel time' })).toBeInTheDocument()

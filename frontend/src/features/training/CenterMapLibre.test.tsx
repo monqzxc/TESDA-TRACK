@@ -444,10 +444,10 @@ describe('the MapLibre center map', () => {
       ),
     ).toEqual([])
 
-    const car = screen.getByRole('button', { name: '14 min · 10.3 km by car: show this route' })
+    const car = screen.getByRole('button', { name: '~14 min · 10.3 km by car: show this route' })
     expect(car).toHaveAttribute('aria-pressed', 'true')
     await user.click(
-      screen.getByRole('button', { name: '2 hr 2 min · 9.6 km on foot: show this route' }),
+      screen.getByRole('button', { name: '~2 hr 2 min · 9.6 km on foot: show this route' }),
     )
     expect(callbacks.onTravelMode).toHaveBeenCalledWith('foot')
 
@@ -456,6 +456,58 @@ describe('the MapLibre center map', () => {
     await waitFor(() =>
       expect(map.getLayoutProperty('center-route-chosen-line', 'visibility')).toBe('none'),
     )
+  })
+
+  it('starts a route from the learner’s own location at their pin, not the rounded point it was routed from', async () => {
+    useTrainingStore.setState({
+      useLocation: true,
+      location: { latitude: 15.07, longitude: 120.69 },
+      livePoint: { latitude: 15.067, longitude: 120.693, accuracyM: 80 },
+    })
+    const route = {
+      from: { latitude: 15.07, longitude: 120.69 },
+      to: { latitude: 15.05, longitude: 120.67 },
+      kind: 'training' as const,
+    }
+    const directions = {
+      routing_enabled: true,
+      missing_modes: [],
+      routes: [
+        {
+          mode: 'car',
+          path: [
+            [15.0702, 120.6901],
+            [15.05, 120.67],
+          ],
+          start: [15.0702, 120.6901],
+          end: [15.05, 120.67],
+          distance_km: 2.6,
+          duration_min: 4,
+        },
+      ],
+    } as Directions
+    const reference = { latitude: 15.07, longitude: 120.69, label: 'you', mine: true }
+    const view = renderWithQuery(
+      <CenterMapLibre {...props({ route, reference, selectedId: 'training-1' })} />,
+    )
+    view.client.setQueryData(directionsQuery(route.from, route.to).queryKey, directions)
+    const map = loaded()
+
+    await waitFor(() =>
+      expect(
+        sourceData(map, 'center-routes').features.filter((feature) => feature.properties.connector),
+      ).toHaveLength(2),
+    )
+    const [start] = sourceData(map, 'center-routes').features.filter(
+      (feature) => feature.properties.connector,
+    )
+    expect(start.geometry).toMatchObject({
+      coordinates: [
+        [120.693, 15.067],
+        [120.6901, 15.0702],
+      ],
+    })
+    useTrainingStore.setState({ useLocation: false, location: null, livePoint: null })
   })
 
   describe('in 3D', () => {

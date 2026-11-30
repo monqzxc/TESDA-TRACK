@@ -455,8 +455,8 @@ export const ceb: Record<string, string> = {
   'Assessment centers': 'Mga sentro sa pagsusi',
   'In demand jobs': 'Mga trabaho nga in demand',
   'Open Location?': 'Ablihan ang lokasyon?',
-  'Allow your approximate location to see the nearest centers first. It is rounded to about 1 km and never saved. You can change this any time.':
-    'Tugoti ang imong gibanabanang lokasyon aron makita una ang labing duol nga mga sentro. Gi-round kini sa mga 1 km ug dili gyud tipigan. Mausab nimo kini bisan kanus-a.',
+  'Allow your approximate location to see the nearest centers first. It is rounded to about 100 m and never saved. You can change this any time.':
+    'Tugoti ang imong gibanabanang lokasyon aron makita una ang labing duol nga mga sentro. Gi-round kini sa mga 100 m ug dili gyud tipigan. Mausab nimo kini bisan kanus-a.',
   'Yes, open it': 'Oo, ablihi',
   'Not now': 'Dili sa karon',
   'From your TSP profile': 'Gikan sa imong TSP profile',
@@ -510,8 +510,8 @@ export const ceb: Record<string, string> = {
     'Ang uban niini nga mga yunit anaa sa mga sertipiko nga na-expire na. Ang sentro sa pagsusi maoy mokumpirma kung unsa ang maihap.',
   'Share my location': 'Ipaambit ang akong lokasyon',
   'Finding your approximate location…': 'Gipangita ang imong gibanabanang lokasyon…',
-  'On · approximate, rounded to about 1 km and not saved.':
-    'On · gibanabana, gi-round sa mga 1 km ug wala gitipigan.',
+  'On · approximate, rounded to about 100 m and not saved.':
+    'On · gibanabana, gi-round sa mga 100 m ug wala gitipigan.',
   'Off. Nothing is shared until you turn this on.':
     'Off. Walay ipaambit hangtod nga imo kining i-on.',
   'Or type a city or province': 'O pag-type og siyudad o probinsya',

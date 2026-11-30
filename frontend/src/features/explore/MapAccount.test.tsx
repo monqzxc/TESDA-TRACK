@@ -135,11 +135,11 @@ describe('the Career Map account control, from a tablet up', () => {
     await waitFor(() => expect(avatar).toHaveFocus())
   })
 
-  it('moves the map’s own buttons down under it, and under the Filters button', async () => {
+  it('moves the map’s own buttons down under it, the Around you button and the Filters button', async () => {
     serveAccountApi()
     renderPage()
     await screen.findByRole('button', { name: 'Sign in' })
-    expect(mapShell().style.getPropertyValue('--map-controls-top')).toBe('112px')
+    expect(mapShell().style.getPropertyValue('--map-controls-top')).toBe('168px')
   })
 })
 
