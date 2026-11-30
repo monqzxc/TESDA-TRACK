@@ -1459,7 +1459,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
       {shownStatus && (
         <p
           ref={statusRef}
-          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[70px] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-860 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
+          className="pointer-events-none absolute top-[var(--map-status-top,0.875rem)] right-[var(--map-account-room,70px)] left-[calc(var(--map-overlay-inset,0px)_+_14px)] z-860 m-0 rounded-12 bg-glass px-3.5 py-2.5 text-13 text-muted shadow-[0_2px_10px_rgb(var(--track-shadow-rgb)/0.08)]"
           role="status"
         >
           {shownStatus}
@@ -1564,7 +1564,7 @@ export default function CenterMapLibre(props: CenterMapLibreProps) {
         {threeD && <NorthButton mapRef={mapRef} ready={ready} reducedMotion={reducedMotion} />}
       </div>
 
-      <div className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6] [[data-legend-center]_&]:right-[var(--map-overlay-right,0px)] [[data-legend-center]_&]:mx-auto [[data-legend-center]_&]:w-fit [[data-legend-center]_&]:items-center">
+      <div className="map-legend-box [[data-legend-hidden]_&]:hidden intro-piece absolute bottom-[calc(var(--map-overlay-bottom,0px)_+_0.875rem)] left-[calc(var(--map-overlay-inset,0px)_+_4px)] z-800 flex flex-col items-start gap-2 [--intro-order:6]">
         {logo && (
           // MapTiler's free plan asks maps that use it to show its logo.
           <a

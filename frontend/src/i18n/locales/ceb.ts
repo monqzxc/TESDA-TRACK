@@ -838,8 +838,6 @@ export const ceb: Record<string, string> = {
   'Not relevant to what I need': 'Dili haom sa akong gikinahanglan',
   Other: 'Uban pa',
   'Include my goal text with this report': 'Iapil ang teksto sa akong tumong niini nga report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang gitudlong tigsusi lang ang makakita niini. Ayaw i-tsek kung may personal nga impormasyon ang imong tumong.',
   'Send report': 'Ipadala ang report',
   'Thanks for your feedback.': 'Salamat sa imong feedback.',
   'Report sent for review.': 'Napadala ang report para susihon.',

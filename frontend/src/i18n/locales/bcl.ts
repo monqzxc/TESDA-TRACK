@@ -837,8 +837,6 @@ export const bcl: Record<string, string> = {
   'Not relevant to what I need': 'Bakong angay sa kaipuhan ko',
   Other: 'Iba pa',
   'Include my goal text with this report': 'Iiba an teksto kan sakong katuyuhan sa report na ini',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'An nakatokang parasiyasat sana an makakahiling kaini. Dai i-check kun igwang personal na impormasyon an saimong katuyuhan.',
   'Send report': 'Ipadara an report',
   'Thanks for your feedback.': 'Salamat sa saimong feedback.',
   'Report sent for review.': 'Naipadara an report para siyasaton.',

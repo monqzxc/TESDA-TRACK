@@ -4,7 +4,14 @@ from typing import Literal
 
 from pydantic import UUID4, BaseModel, ConfigDict, Field, model_validator
 
-from tesda_track.schemas.analysis import ORIGIN_DESCRIPTION, AnswerCode, GoalOrigin, GoalText, Profile, SearchMode
+from tesda_track.schemas.analysis import (
+    ORIGIN_DESCRIPTION,
+    AnswerCode,
+    GoalOrigin,
+    GoalText,
+    Profile,
+    SearchMode,
+)
 
 FeedbackReason = Literal["wrong_qualification", "readiness_off", "pathway_not_helpful"]
 
@@ -84,3 +91,72 @@ class SuggestionReportPublic(BaseModel):
     reason: SuggestionReason
     shared_goal: str | None
     created_at: datetime
+
+
+VisitKind = Literal["training", "assessment"]
+VisitDecision = Literal["yes", "maybe", "no"]
+VisitReason = Literal["too_far", "cost", "schedule", "not_what_i_need", "other"]
+
+
+class VisitFeedbackCreate(BaseModel):
+    """The learner's answers at the end of a search. Sent again, with the same receipt, as they add more."""
+    model_config = ConfigDict(extra="forbid")
+
+    receipt: UUID4
+    center_kind: VisitKind
+    center_key: str = Field(min_length=1, max_length=40)
+    qualification_code: str | None = Field(default=None, min_length=1, max_length=40)
+    rating: int = Field(ge=1, le=5, description="1 = not helpful at all, 5 = very helpful")
+    decision: VisitDecision | None = Field(default=None, description="Will the learner go to this center?")
+    reason: VisitReason | None = Field(default=None, description='With "maybe" or "no" only: why not')
+    comment: str | None = Field(default=None, max_length=500)
+    routed: bool = Field(description="The route was shown, or Google Maps opened, before answering")
+
+    @model_validator(mode="after")
+    def tidy(self) -> "VisitFeedbackCreate":
+        if self.reason is not None and self.decision not in ("maybe", "no"):
+            raise ValueError('A reason goes only with the decision "maybe" or "no".')
+        if self.comment is not None:
+            self.comment = self.comment.strip() or None
+        return self
+
+
+class VisitFeedbackPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    receipt: uuid.UUID
+    center_kind: VisitKind
+    center_key: str
+    center_name: str
+    qualification_code: str | None
+    rating: int
+    decision: VisitDecision | None
+    reason: VisitReason | None
+    comment: str | None
+    routed: bool
+    signed_in: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class VisitCenterSummary(BaseModel):
+    center_kind: VisitKind
+    center_key: str
+    center_name: str
+    answers: int
+    average_rating: float
+    going: int = Field(description='Answers of "yes"')
+
+
+class VisitFeedbackSummary(BaseModel):
+    answers: int
+    average_rating: float | None
+    decisions: dict[str, int] = Field(description="yes, maybe, no and unanswered")
+    reasons: dict[str, int]
+    comments: int
+    centers: list[VisitCenterSummary] = Field(description="The 10 centers with the most answers")
+
+
+class VisitFeedbackInbox(BaseModel):
+    summary: VisitFeedbackSummary
+    entries: list[VisitFeedbackPublic]

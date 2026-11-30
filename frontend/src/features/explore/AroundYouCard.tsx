@@ -172,15 +172,16 @@ export function AroundYouCard({
           <Icon name={plan.pillPlace ? 'pin' : 'growth'} size={18} />
         </Button>
         {open && (
-          // Beside the button column, its top level with the button.
+          // Beside the button column, its top level with the button. Clipped to its rounded corners, so the list's
+          // scrollbar (where the system shows one) doesn't square off the right side.
           <section
             aria-label={copy.label}
             className={cx(
               surface,
-              'absolute top-0 right-[56px] flex w-[300px] flex-col rounded-12 motion-safe:animate-pop',
+              'absolute top-0 right-[56px] flex w-[300px] flex-col overflow-hidden rounded-12 motion-safe:animate-pop',
             )}
           >
-            <div className="flex min-h-11 items-center gap-2 pr-1 pl-3">
+            <div className="flex min-h-11 items-center gap-2 pr-1.5 pl-3">
               <Icon
                 name={plan.pillPlace ? 'pin' : 'growth'}
                 size={17}

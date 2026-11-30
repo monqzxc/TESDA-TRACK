@@ -831,8 +831,6 @@ export const war: Record<string, string> = {
   'Not relevant to what I need': 'Diri angay ha akon kinahanglan',
   Other: 'Iba pa',
   'Include my goal text with this report': 'Iupod an teksto han akon tumong hini nga report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'An gintokahan nga parausisa la an makakakita hini. Ayaw i-tsek kun may personal nga impormasyon an imo tumong.',
   'Send report': 'Ipadara an report',
   'Thanks for your feedback.': 'Salamat ha imo feedback.',
   'Report sent for review.': 'Naipadara an report para usisaon.',

@@ -15,6 +15,7 @@ import { useCopy } from '../../i18n/copy.ts'
 import { cx } from '../../lib/style.ts'
 import { button } from '../../styles/buttons.ts'
 import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestionFeedback.tsx'
+import { VisitFeedback } from '../suggestion-feedback/VisitFeedback.tsx'
 import type { ClientConfig } from '../training/api.ts'
 import { RoutePanel } from '../training/CenterDetail.tsx'
 import { placeLabel, type Center, type Point } from '../training/centers.ts'
@@ -41,13 +42,7 @@ const tab =
 export const CENTER_PHOTO = '/img/centers/tesda-center.jpg'
 
 function CenterPhoto({ center }: { center: Center }) {
-  return (
-    <img
-      src={CENTER_PHOTO}
-      alt={center.name}
-      className="block h-36 w-full object-cover"
-    />
-  )
+  return <img src={CENTER_PHOTO} alt={center.name} className="block h-36 w-full object-cover" />
 }
 
 /** The flag over the photo: a popover with the report form (reason, then Send report). */
@@ -242,6 +237,12 @@ export function CenterPreview({
               <p className="m-0 text-12 leading-[1.5] text-muted">{copy.noTravel}</p>
             )}
           </section>
+
+          {/* The last step of a search: the learner has the center's details and how to get there, so ask how it
+              went and whether they'll go. Without a route to wait for, it shows at once. */}
+          {(routed || !canShowRoute) && (
+            <VisitFeedback center={center} qualificationCode={code ?? undefined} routed={routed} />
+          )}
         </TabPanel>
 
         <TabPanel

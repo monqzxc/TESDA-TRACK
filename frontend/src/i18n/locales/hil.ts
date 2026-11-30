@@ -840,8 +840,6 @@ export const hil: Record<string, string> = {
   Other: 'Iban pa',
   'Include my goal text with this report':
     'Iupod ang teksto sang akon tulumuron sa sini nga report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang gintudlo nga tagausisa lang ang makakita sini. Indi pag-tsekan kon may personal nga impormasyon ang imo tulumuron.',
   'Send report': 'Ipadala ang report',
   'Thanks for your feedback.': 'Salamat sa imo feedback.',
   'Report sent for review.': 'Napadala ang report para usisaon.',

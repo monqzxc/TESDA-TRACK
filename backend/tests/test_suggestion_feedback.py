@@ -3,8 +3,7 @@ import uuid
 import pytest
 from sqlmodel import select
 
-from tesda_track.config import get_settings
-from tesda_track.models import AssessmentCenter, Learner, SuggestionFeedback, TrainingProvider
+from tesda_track.models import AssessmentCenter, SuggestionFeedback, TrainingProvider
 
 PATH = "/api/v1/feedback/suggestions"
 HEADERS = {"X-Requested-With": "XMLHttpRequest"}
@@ -42,7 +41,7 @@ def test_center_report_uses_catalog_identity(client, session, target, kind, mode
     assert client.post(PATH, json={**report, "result_key": "100000000"}, headers=HEADERS).status_code == 404
 
 
-def test_only_named_owner_can_read_reports_and_goal_needs_opt_in(client, target, admin, learner, session, login, monkeypatch):
+def test_only_admins_read_reports_and_goal_needs_opt_in(client, target, admin, learner, session, login):
     from tesda_track.cli import create_or_promote_admin
 
     password = "Test-password-123!"
@@ -57,15 +56,14 @@ def test_only_named_owner_can_read_reports_and_goal_needs_opt_in(client, target,
     assert client.post(PATH, json={**target, "action": "rating", "helpful": False}, headers=HEADERS).status_code == 204
 
     inbox = f"{PATH}/reports"
-    owner = session.exec(select(Learner).where(Learner.email == "juan@example.com")).one()
-    monkeypatch.setattr(get_settings(), "suggestion_feedback_owner_id", owner.id)
     assert client.get(inbox).status_code == 401
-    assert client.get(inbox, headers=admin).status_code == 403
-    assert client.get(inbox, headers=other_admin).status_code == 403
-    response = client.get(inbox, headers=learner)
+    assert client.get(inbox, headers=learner).status_code == 403
+    assert client.get(inbox, headers=other_admin).status_code == 200
+    response = client.get(inbox, headers=admin)
     assert response.status_code == 200
     assert response.headers["Cache-Control"] == "no-store"
     saved = {entry["receipt"]: entry for entry in response.json()}
     assert set(saved) == {report["receipt"], consented["receipt"]}
     assert saved[report["receipt"]]["shared_goal"] is None
     assert saved[consented["receipt"]]["shared_goal"] == GOAL["goal"]
+

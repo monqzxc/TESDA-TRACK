@@ -168,11 +168,9 @@ export const routes: RouteObject[] = [
                 ...page('reports', () => import('./features/reports/ReportsPage.tsx')),
               },
               {
+                // Learner feedback lives in the Admin dashboard now; the old address opens it there.
                 path: paths.suggestionReports,
-                ...page(
-                  'suggestionReports',
-                  () => import('./features/suggestion-feedback/SuggestionReportInbox.tsx'),
-                ),
+                element: <Navigate to={`${paths.admin}?section=learner-feedback`} replace />,
               },
               {
                 path: paths.admin,

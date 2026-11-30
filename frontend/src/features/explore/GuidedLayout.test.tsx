@@ -163,82 +163,34 @@ describe('the guided layout', () => {
   })
 })
 
-// The skills list (the default layout): before a search its panel floats in the middle of the map.
-describe('the floating search panel', () => {
+// The skills list (the default layout): the search sits in the left panel from the start, never floating in the
+// middle of the map (the UI/UX team, 2026-11-30: an empty left side read as a gap).
+describe('the skills list search panel', () => {
   const showLess = () => screen.getByRole('button', { name: 'Show less', hidden: true })
-  const openPanel = async (user: ReturnType<typeof userEvent.setup>) => {
+
+  it('before a search it is docked at the left, and a tap on the map leaves it open', async () => {
+    const user = userEvent.setup()
     useExploreStore.getState().setSearch(null)
-    const page = open('/explore?layout=list')
-    await user.click(await screen.findByRole('searchbox'))
+    const { container } = open('/explore?layout=list')
+    const box = await screen.findByRole('searchbox')
+    expect(container.querySelector('[data-legend-center]')).toBeNull()
+    expect(box.closest('section')?.className).toContain('md:left-3')
+    expect(box.closest('section')?.className).not.toContain('md:left-1/2')
+    await user.click(box)
     expect(showLess()).toHaveAttribute('aria-expanded', 'true')
-    return page
-  }
-
-  it('a tap on the map folds it, as Show less does', async () => {
-    const user = userEvent.setup()
-    await openPanel(user)
     await user.click(screen.getByTestId('map'))
-    await vi.waitFor(() => expect(showLess()).toHaveAttribute('aria-expanded', 'false'))
-  })
-
-  it('a drag across the map leaves it open', async () => {
-    const user = userEvent.setup()
-    await openPanel(user)
-    const map = screen.getByTestId('map')
-    await user.pointer([
-      { keys: '[MouseLeft>]', target: map, coords: { clientX: 100, clientY: 100 } },
-      { target: map, coords: { clientX: 220, clientY: 160 } },
-      { keys: '[/MouseLeft]', target: map, coords: { clientX: 220, clientY: 160 } },
-    ])
     await new Promise((resolve) => setTimeout(resolve, 250))
     expect(showLess()).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('centers the chips at the top and the legend at the bottom', async () => {
-    const user = userEvent.setup()
-    const { container } = await openPanel(user)
-    expect(container.querySelector('[data-legend-center]')).not.toBeNull()
+  it('keeps the chips beside the panel before a search', async () => {
+    useExploreStore.getState().setSearch(null)
+    open('/explore?layout=list')
+    await screen.findByRole('searchbox')
     expect(
       screen
-        .getAllByRole('group', { name: /./ })
+        .getAllByRole('group', { name: /./, hidden: true })
         .some((group) => group.className.includes('justify-center')),
-    ).toBe(true)
-  })
-
-  it('docked at the left after a search, a tap on the map leaves it open', async () => {
-    const user = userEvent.setup()
-    const { container } = open('/explore?layout=list')
-    await screen.findByRole('searchbox')
-    expect(container.querySelector('[data-legend-center]')).toBeNull()
-    await user.click(screen.getByTestId('map'))
-    await new Promise((resolve) => setTimeout(resolve, 250))
-    expect(showLess()).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it.each(['type=training', 'type=assessment', 'type=demand', 'scholarship=1', 'region=NCR'])(
-    'docked at the left with %s on, even before a search',
-    async (param) => {
-      useExploreStore.getState().setSearch(null)
-      const { container } = open(`/explore?layout=list&${param}`)
-      await screen.findByRole('searchbox')
-      expect(container.querySelector('[data-legend-center]')).toBeNull()
-    },
-  )
-
-  it('picking a chip moves it to the left; turning it off brings it back', async () => {
-    const user = userEvent.setup()
-    const { container } = await openPanel(user)
-    const chip = () =>
-      within(screen.getAllByRole('group', { name: 'Show on the map', hidden: true })[0]).getByRole(
-        'button',
-        {
-          name: /training centers/i,
-          hidden: true,
-        },
-      )
-    await user.click(chip())
-    expect(container.querySelector('[data-legend-center]')).toBeNull()
-    await user.click(chip())
-    expect(container.querySelector('[data-legend-center]')).not.toBeNull()
+    ).toBe(false)
   })
 })

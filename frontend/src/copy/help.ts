@@ -44,7 +44,7 @@ export const helpCopy = {
     signIn: 'Sign in or create an account to save your progress and return to your pathway later.',
     privacy: 'Read how TESDA-TRACK uses information and how you can exercise your privacy rights.',
     suggestionReports:
-      'The assigned reviewer can read reports about qualification and center suggestions here.',
+      'Administrators can read reports about suggestions and learners’ feedback on centers here.',
     jobPosting:
       'See what this employer offers, the qualifications that prepare you for it, and where to train.',
     notFound: 'This address could not be found. Use the page links or navigation to continue.',

@@ -31,7 +31,7 @@ export const en = {
     },
     share: 'Include my goal text with this report',
     shareHint:
-      'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.',
+      'Only TESDA Track administrators will see it. Leave this unchecked if your goal contains personal information.',
     submit: 'Send report',
     cancel: 'Cancel',
     rated: 'Thanks for your feedback.',
@@ -39,6 +39,27 @@ export const en = {
     unavailable:
       'This version of the app can’t accept feedback. Open an updated version and try again.',
     note: 'This is a suggestion. Confirm with the center or your TESDA office.',
+  },
+  /** The last step of a search, under a center's route: satisfaction, whether they'll go, and a comment. */
+  visitFeedback: {
+    heading: 'How did we do?',
+    rating: 'Did this help you find a center?',
+    ratings: ['Not at all', 'A little', 'Okay', 'Helpful', 'Very helpful'],
+    decision: 'Will you go to this center?',
+    decisions: { yes: 'Yes, I will go', maybe: 'Maybe', no: 'No' },
+    reason: 'What is stopping you?',
+    reasons: {
+      too_far: 'Too far',
+      cost: 'Too expensive',
+      schedule: 'Schedule doesn’t fit',
+      not_what_i_need: 'Not what I’m looking for',
+      other: 'Something else',
+    },
+    comment: 'Anything you want to tell us? (optional)',
+    commentHint: 'Please don’t include your name, phone number or address.',
+    send: 'Send feedback',
+    saved: 'Answer saved.',
+    thanks: 'Thank you! Your feedback was recorded.',
   },
   help: helpCopy,
   app: {

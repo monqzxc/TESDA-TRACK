@@ -1953,8 +1953,6 @@ export const tl: Record<string, string> = {
   'Not relevant to what I need': 'Hindi akma sa kailangan ko',
   Other: 'Iba pa',
   'Include my goal text with this report': 'Isama ang teksto ng layunin ko sa ulat na ito',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ang nakatalagang tagasuri lamang ang makakakita nito. Huwag itong lagyan ng tsek kung may personal na impormasyon ang layunin mo.',
   'Send report': 'Ipadala ang ulat',
   'Thanks for your feedback.': 'Salamat sa iyong feedback.',
   'Report sent for review.': 'Naipadala ang ulat para suriin.',
@@ -2260,4 +2258,31 @@ export const tl: Record<string, string> = {
   'No job records here yet: missing data, not low demand.':
     'Wala pang tala ng trabaho rito: kulang na datos, hindi mababang demand.',
   'Few openings for {0} here.': 'Kaunti ang bakante para sa {0} dito.',
+  // The last step of a search: feedback under a center's route.
+  'How did we do?': 'Kumusta ang karanasan mo?',
+  'Did this help you find a center?': 'Nakatulong ba ito para makahanap ka ng center?',
+  'Not at all': 'Hindi talaga',
+  'A little': 'Kaunti',
+  Okay: 'Ayos lang',
+  Helpful: 'Nakatulong',
+  'Very helpful': 'Malaking tulong',
+  'Will you go to this center?': 'Pupunta ka ba sa center na ito?',
+  'Yes, I will go': 'Oo, pupunta ako',
+  Maybe: 'Siguro',
+  'What is stopping you?': 'Ano ang pumipigil sa iyo?',
+  'Too far': 'Malayo',
+  'Too expensive': 'Mahal o may bayad',
+  'Schedule doesn’t fit': 'Hindi swak ang schedule',
+  'Not what I’m looking for': 'Hindi ito ang hinahanap ko',
+  'Something else': 'Iba pa',
+  'Anything you want to tell us? (optional)': 'May gusto ka bang sabihin? (hindi kailangan)',
+  'Please don’t include your name, phone number or address.':
+    'Huwag isama ang iyong pangalan, numero ng telepono o address.',
+  'Send feedback': 'Ipadala ang sagot',
+  'Answer saved.': 'Nai-save ang sagot.',
+  'Thank you! Your feedback was recorded.': 'Salamat po! Naitala na ang iyong sagot.',
+  'Only TESDA Track administrators will see it. Leave this unchecked if your goal contains personal information.':
+    'Ang mga administrator lang ng TESDA Track ang makakakita nito. Huwag itong lagyan ng tsek kung may personal na impormasyon ang iyong layunin.',
+  'Administrators can read reports about suggestions and learners’ feedback on centers here.':
+    'Dito mababasa ng mga administrator ang mga ulat tungkol sa mga mungkahi at ang puna ng mga mag-aaral sa mga center.',
 }

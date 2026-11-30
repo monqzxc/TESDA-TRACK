@@ -110,8 +110,6 @@ const DOCK_MARGIN = 0.1
 const AROUND_BOTTOM_CLEAR = 52 + 28 + 44 + 12
 const SHEET_DISMISS_DISTANCE = 48
 const SHEET_TAP_TOLERANCE = 10
-/** How long a tap on the map waits before folding the floating panel, so a tap on a pin can open its center first. */
-const MAP_FOLD_DELAY_MS = 150
 
 /** Whether the window is a tablet's width or more, where the results are a panel beside the map, not a sheet. */
 function useTabletUp() {
@@ -435,11 +433,6 @@ export default function ExplorePage() {
     explore.placeText.trim(),
     explore.relocate || explore.rangeKm !== REACH_KM.near,
   ].filter(Boolean).length
-  // The skills list from a tablet up: before a search it floats in the middle of the map, as the guided layout's
-  // chat does; once there are results it slides into the full-height panel at the top left, so the map stays in view.
-  // A chip (Training, Assessment, In demand) or a filter turned on counts as results too: the panel moves left then.
-  const searchFloats =
-    list && tabletUp && !search && !selected && !analysisOpen && view === 'all' && !activeFilters
   const showFilters = view !== 'demand'
 
   // Directions start where distances do: the learner's location, or the place they typed (or its pin).
@@ -465,44 +458,6 @@ export default function ExplorePage() {
   const intro = useRouteIntro(route && selected ? `${selected.id}:${travelMode}` : null)
   // While a route draws the search bar stays, but the panel under it folds down to it, and opens again with the reveal.
   const folded = collapsed || intro === 'hidden'
-  // While the panel floats in the middle, a tap on the map (not a drag, not one of its buttons) folds it down to its
-  // search row, as Show less does. The fold waits a beat: a tap on a pin opens that center instead, which moves the
-  // panel out of the middle and cancels it. (The demand view never floats it: a tap there picks a region.)
-  const mapArea = useRef<HTMLDivElement>(null)
-  const foldOnMap = searchFloats && !collapsed
-  useEffect(() => {
-    const node = mapArea.current
-    if (!node || !foldOnMap) return
-    let start: { id: number; x: number; y: number } | null = null
-    let timer = 0
-    const down = (event: PointerEvent) => {
-      start =
-        event.isPrimary && event.button === 0
-          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
-          : null
-    }
-    const up = (event: PointerEvent) => {
-      const from = start
-      start = null
-      if (!from || from.id !== event.pointerId) return
-      const moved = Math.hypot(event.clientX - from.x, event.clientY - from.y)
-      const target = event.target as Element | null
-      if (
-        moved > SHEET_TAP_TOLERANCE ||
-        target?.closest('button, a, input, select, [role="dialog"], [role="menu"]')
-      )
-        return
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => fold(false), MAP_FOLD_DELAY_MS)
-    }
-    node.addEventListener('pointerdown', down, true)
-    node.addEventListener('pointerup', up, true)
-    return () => {
-      window.clearTimeout(timer)
-      node.removeEventListener('pointerdown', down, true)
-      node.removeEventListener('pointerup', up, true)
-    }
-  }, [foldOnMap])
 
   const select = (
     id: string,
@@ -806,12 +761,12 @@ export default function ExplorePage() {
     // The window, edge to edge. Its own stacking context: what floats here is lifted over the map, not over the
     // page's dialogs.
     <div
-      className="relative isolate h-dvh w-full overflow-hidden bg-map-water"
+      // --map-account-room: how far from the right the chips and the map's status line stop, clear of the account
+      // button at the top right: 70px for the round icon, more for a guest's "Sign in with TSP" pill.
+      className="relative isolate h-dvh w-full overflow-hidden bg-map-water [--map-account-room:70px] [&:has([data-map-signin])]:[--map-account-room:176px]"
       data-route-intro={intro ?? undefined}
       data-plain-controls={guided || undefined}
       data-legend-top={guided || undefined}
-      // The skills list's search floating in the middle: the map's legend sits centered along the bottom.
-      data-legend-center={searchFloats || undefined}
       data-legend-hidden={routeFocus || undefined}
       // The classic layout keeps the map's own buttons in the bottom right corner.
       data-controls-bottom={!guided || undefined}
@@ -824,7 +779,6 @@ export default function ExplorePage() {
       />
 
       <div
-        ref={mapArea}
         className={cx(
           'absolute inset-0 [--center-map-height:100%]',
           // The map is the page here, not a card on it: no rounded corners, no border, no cap on a phone's height.
@@ -859,7 +813,7 @@ export default function ExplorePage() {
                   // With a center's preview beside it: 12px + 360px + 12px + 380px + 16px.
                   '--map-overlay-inset': previewFloats
                     ? '780px'
-                    : tabletUp && !collapsed && !searchFloats
+                    : tabletUp && !collapsed
                       ? '388px'
                       : '0px',
                   // The open "Around you" card beside the map's buttons: 70px + its 300px.
@@ -956,7 +910,7 @@ export default function ExplorePage() {
           // A center's details open beside the list: the chips fold to their icons, leaving the map the room.
           iconOnly={previewFloats}
           // Beside the panel, or beside the center preview while it's open.
-          className={`intro-piece absolute top-3 right-[70px] z-[1000] hidden flex-wrap gap-3 [--intro-order:1] md:flex ${previewFloats ? 'left-[780px]' : searchFloats ? 'left-[70px] justify-center' : 'left-[384px]'}`}
+          className={`intro-piece absolute top-3 right-[var(--map-account-room,70px)] z-[1000] hidden flex-wrap gap-3 [--intro-order:1] md:flex ${previewFloats ? 'left-[780px]' : 'left-[384px]'}`}
         />
       )}
 
@@ -1109,20 +1063,11 @@ export default function ExplorePage() {
             'pointer-events-none absolute top-0 right-0 bottom-0 left-0 z-[1000] flex flex-col',
             // From a tablet up, one card at the top left. Folded, a slim search bar; open, the search row with the
             // results under it. Only the body below the row scrolls.
-            'md:pointer-events-auto md:right-auto md:overflow-hidden md:border md:border-border md:bg-surface',
-            searchFloats
-              ? // Floating in the middle of the map (the guided layout's chat): only as tall as it needs, its results
-                // under the search and scrolling inside.
-                // Its foot 20% up from the window's bottom, so results grow upward from it, stopping under the chips.
-                // A deeper, two-layer shadow lifts it off the map.
-                'md:top-auto md:bottom-[20%] md:left-1/2 md:max-h-[calc(80%-5.5rem)] md:w-[min(640px,calc(100%-160px))] md:-translate-x-1/2 md:rounded-22 md:shadow-[0_28px_64px_-16px_rgb(var(--track-shadow-rgb)/0.5),0_10px_24px_-8px_rgb(var(--track-shadow-rgb)/0.3)] motion-safe:md:animate-pop'
-              : 'md:top-3 md:bottom-auto md:left-3 md:max-h-[calc(100%-1.5rem)] md:w-[360px] md:rounded-12 md:shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)]',
-            // Moving out of the middle, once there are results (or a center): it slides into the panel's place.
-            list && !searchFloats && 'motion-safe:md:animate-enter-forward',
+            'md:pointer-events-auto md:top-3 md:right-auto md:bottom-auto md:left-3 md:max-h-[calc(100%-1.5rem)] md:w-[360px] md:overflow-hidden md:rounded-12 md:border md:border-border md:bg-surface md:shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)]',
             // Open, it runs the map's height. The height grows and shrinks with the body below (a min-height, since a
             // height can't move to or from auto).
             'motion-reduce:transition-none md:transition-[min-height] md:duration-300 md:ease-out',
-            folded || searchFloats ? 'md:min-h-0' : 'md:min-h-[calc(100%-1.5rem)]',
+            folded ? 'md:min-h-0' : 'md:min-h-[calc(100%-1.5rem)]',
           )}
         >
           <div ref={headerRef} className="min-w-0 shrink-0">

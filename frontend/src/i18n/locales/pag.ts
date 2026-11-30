@@ -825,8 +825,6 @@ export const pag: Record<string, string> = {
   'Not relevant to what I need': 'Ag mabetang ed kaukolan ko',
   Other: 'Arum ni',
   'Include my goal text with this report': 'Ilaktip so teksto na gagala ko ed sayan report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Say niitalagan manusisa labat so makanengneng ed saya. Ag mo tsekan no walay personal ya impormasyon so gagala mo.',
   'Send report': 'Ipatulod so report',
   'Thanks for your feedback.': 'Salamat ed feedback mo.',
   'Report sent for review.': 'Nipatulod so report parad panusisa.',

@@ -833,8 +833,6 @@ export const ilo: Record<string, string> = {
   'Not relevant to what I need': 'Saan a maitutop iti kasapulak',
   Other: 'Sabali pay',
   'Include my goal text with this report': 'Iraman ti teksto ti panggepko iti daytoy a report',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ti naituding a mangsukimat laeng ti makakita iti daytoy. Saanmo a tsekan no addaan personal nga impormasion ti panggepmo.',
   'Send report': 'Ipatulod ti report',
   'Thanks for your feedback.': 'Agyamankami iti feedback-mo.',
   'Report sent for review.': 'Naipatulod ti report para iti panangsukimat.',

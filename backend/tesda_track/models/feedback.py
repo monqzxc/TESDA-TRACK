@@ -107,3 +107,40 @@ class SharedGoal(SQLModel, table=True):
     shown_qualification_id: int | None = Field(default=None, foreign_key="qualification.id", ondelete="RESTRICT")
     consent_version: str = Field(sa_type=String(20))
     shared_on: date
+
+
+VISIT_KINDS = ("training", "assessment")
+VISIT_DECISIONS = ("yes", "maybe", "no")
+VISIT_REASONS = ("too_far", "cost", "schedule", "not_what_i_need", "other")
+
+
+class VisitFeedback(SQLModel, table=True):
+    """The last step of a search: after seeing a center's details and how to get there, how satisfied the learner is,
+    whether they plan to go, why not, and anything they want to say.
+
+    Keyed by an anonymous receipt the browser makes, so later answers (the decision, a comment) update the same row.
+    No account, no goal text and no location are kept; only whether the learner was signed in.
+    """
+    __tablename__ = "visit_feedback"
+    __table_args__ = (
+        CheckConstraint(one_of("center_kind", VISIT_KINDS), name="kind_valid"),
+        CheckConstraint("rating BETWEEN 1 AND 5", name="rating_valid"),
+        CheckConstraint(f"decision IS NULL OR {one_of('decision', VISIT_DECISIONS)}", name="decision_valid"),
+        CheckConstraint(f"reason IS NULL OR (decision IN ('maybe', 'no') AND {one_of('reason', VISIT_REASONS)})",
+                        name="reason_valid"),
+    )
+
+    receipt: uuid.UUID = Field(primary_key=True)
+    center_kind: str = Field(sa_type=String(10))
+    center_key: str = Field(sa_type=String(40), index=True)
+    center_name: str = Field(sa_type=Text)
+    qualification_code: str | None = Field(default=None, sa_type=String(40))
+    rating: int
+    decision: str | None = Field(default=None, sa_type=String(5))
+    reason: str | None = Field(default=None, sa_type=String(20))
+    comment: str | None = Field(default=None, sa_type=String(500))
+    # Whether the route was drawn on the map (or the learner opened Google Maps) before answering.
+    routed: bool
+    signed_in: bool
+    created_at: datetime = timestamp_field()
+    updated_at: datetime = timestamp_field(on_update=True)

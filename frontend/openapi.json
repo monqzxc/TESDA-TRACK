@@ -567,7 +567,7 @@
           "feedback"
         ],
         "summary": "Suggestion Reports",
-        "description": "The named AI owner's inbox, including goal text only when explicitly shared.",
+        "description": "Administrators only (the Admin dashboard's Learner feedback): reports, with goal text only when shared.",
         "operationId": "suggestion_reports_api_v1_feedback_suggestions_reports_get",
         "security": [
           {
@@ -601,6 +601,109 @@
                     "$ref": "#/components/schemas/SuggestionReportPublic"
                   },
                   "title": "Response Suggestion Reports Api V1 Feedback Suggestions Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feedback/visits": {
+      "post": {
+        "tags": [
+          "feedback"
+        ],
+        "summary": "Give Visit Feedback",
+        "description": "The last step of a search: how satisfied the learner is, whether they will go to the center, why not, and a\ncomment. Sending the same receipt again replaces the answers, so they can be saved one tap at a time.",
+        "operationId": "give_visit_feedback_api_v1_feedback_visits_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitFeedbackCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such center or qualification"
+          },
+          "409": {
+            "description": "This receipt was already used for another center"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many answers from this client; see Retry-After"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "feedback"
+        ],
+        "summary": "Visit Feedback",
+        "description": "Administrators only: end-of-search feedback: totals, the most-answered centers, and the latest answers.",
+        "operationId": "visit_feedback_api_v1_feedback_visits_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitFeedbackInbox"
                 }
               }
             }
@@ -22476,6 +22579,352 @@
         "additionalProperties": false,
         "type": "object",
         "title": "VerificationWrite"
+      },
+      "VisitCenterSummary": {
+        "properties": {
+          "center_kind": {
+            "type": "string",
+            "enum": [
+              "training",
+              "assessment"
+            ],
+            "title": "Center Kind"
+          },
+          "center_key": {
+            "type": "string",
+            "title": "Center Key"
+          },
+          "center_name": {
+            "type": "string",
+            "title": "Center Name"
+          },
+          "answers": {
+            "type": "integer",
+            "title": "Answers"
+          },
+          "average_rating": {
+            "type": "number",
+            "title": "Average Rating"
+          },
+          "going": {
+            "type": "integer",
+            "title": "Going",
+            "description": "Answers of \"yes\""
+          }
+        },
+        "type": "object",
+        "required": [
+          "center_kind",
+          "center_key",
+          "center_name",
+          "answers",
+          "average_rating",
+          "going"
+        ],
+        "title": "VisitCenterSummary"
+      },
+      "VisitFeedbackCreate": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Receipt"
+          },
+          "center_kind": {
+            "type": "string",
+            "enum": [
+              "training",
+              "assessment"
+            ],
+            "title": "Center Kind"
+          },
+          "center_key": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Center Key"
+          },
+          "qualification_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualification Code"
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Rating",
+            "description": "1 = not helpful at all, 5 = very helpful"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "maybe",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision",
+            "description": "Will the learner go to this center?"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_far",
+                  "cost",
+                  "schedule",
+                  "not_what_i_need",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "With \"maybe\" or \"no\" only: why not"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "routed": {
+            "type": "boolean",
+            "title": "Routed",
+            "description": "The route was shown, or Google Maps opened, before answering"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt",
+          "center_kind",
+          "center_key",
+          "rating",
+          "routed"
+        ],
+        "title": "VisitFeedbackCreate",
+        "description": "The learner's answers at the end of a search. Sent again, with the same receipt, as they add more."
+      },
+      "VisitFeedbackInbox": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/VisitFeedbackSummary"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/VisitFeedbackPublic"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "entries"
+        ],
+        "title": "VisitFeedbackInbox"
+      },
+      "VisitFeedbackPublic": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Receipt"
+          },
+          "center_kind": {
+            "type": "string",
+            "enum": [
+              "training",
+              "assessment"
+            ],
+            "title": "Center Kind"
+          },
+          "center_key": {
+            "type": "string",
+            "title": "Center Key"
+          },
+          "center_name": {
+            "type": "string",
+            "title": "Center Name"
+          },
+          "qualification_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualification Code"
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "maybe",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_far",
+                  "cost",
+                  "schedule",
+                  "not_what_i_need",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "routed": {
+            "type": "boolean",
+            "title": "Routed"
+          },
+          "signed_in": {
+            "type": "boolean",
+            "title": "Signed In"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "center_kind",
+          "center_key",
+          "center_name",
+          "qualification_code",
+          "rating",
+          "decision",
+          "reason",
+          "comment",
+          "routed",
+          "signed_in",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "VisitFeedbackPublic"
+      },
+      "VisitFeedbackSummary": {
+        "properties": {
+          "answers": {
+            "type": "integer",
+            "title": "Answers"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "decisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Decisions",
+            "description": "yes, maybe, no and unanswered"
+          },
+          "reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Reasons"
+          },
+          "comments": {
+            "type": "integer",
+            "title": "Comments"
+          },
+          "centers": {
+            "items": {
+              "$ref": "#/components/schemas/VisitCenterSummary"
+            },
+            "type": "array",
+            "title": "Centers",
+            "description": "The 10 centers with the most answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers",
+          "average_rating",
+          "decisions",
+          "reasons",
+          "comments",
+          "centers"
+        ],
+        "title": "VisitFeedbackSummary"
       }
     },
     "securitySchemes": {

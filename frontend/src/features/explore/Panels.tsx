@@ -13,6 +13,7 @@ import { button } from '../../styles/buttons.ts'
 import { useFinderStore } from '../finder/store.ts'
 import { CenterSuggestionFeedback } from '../suggestion-feedback/CenterSuggestionFeedback.tsx'
 import { SuggestionFeedback } from '../suggestion-feedback/SuggestionFeedback.tsx'
+import { VisitFeedback } from '../suggestion-feedback/VisitFeedback.tsx'
 import { DemandPanel } from './DemandPanel.tsx'
 import { GuidedResults } from './GuidedResults.tsx'
 import { PlaceField } from './PlaceField.tsx'
@@ -1992,6 +1993,11 @@ export function CenterCard({
   const directions = cx(button({ variant: 'primary', height: 44 }), 'w-full')
   // Keep the list's estimate visible; the route below explains its different method and rounded starting point.
   const routed = Boolean(routeFrom && point && config?.routing_enabled)
+  // The last step of a search: once the learner has seen the route (or opened Google Maps), ask how it went. It stays
+  // after the route is hidden, and takes the place of the "Was this helpful?" strip so they're asked once.
+  const [visitAskedFor, setVisitAskedFor] = useState<string | null>(null)
+  const askVisit = routed || visitAskedFor === center.id
+  const visitAsked = () => setVisitAskedFor(center.id)
 
   return (
     <article className="flex flex-col gap-3">
@@ -2033,12 +2039,14 @@ export function CenterCard({
 
         <div className="flex flex-col gap-3 p-4">
           <FoldedProvenance value={center.provenance} />
-          <CenterSuggestionFeedback
-            center={center}
-            qualificationCode={code ?? undefined}
-            goal={search?.chosen ? undefined : search?.query}
-            scope={search?.feedbackScope}
-          />
+          {!askVisit && (
+            <CenterSuggestionFeedback
+              center={center}
+              qualificationCode={code ?? undefined}
+              goal={search?.chosen ? undefined : search?.query}
+              scope={search?.feedbackScope}
+            />
+          )}
           {(center.kind === 'assessment' || scholarship) && (
             <div className="flex flex-wrap gap-1.5">
               {center.kind === 'assessment' ? (
@@ -2113,7 +2121,17 @@ export function CenterCard({
               learner's location it hands off to Google Maps in a new tab (US-0001 AC3). */}
           {point && canRoute && config?.routing_enabled ? (
             <>
-              <Button className={directions} onPress={routed ? onHideRoute : onRoute}>
+              <Button
+                className={directions}
+                onPress={
+                  routed
+                    ? () => {
+                        visitAsked()
+                        onHideRoute()
+                      }
+                    : onRoute
+                }
+              >
                 <Icon name={routed ? 'close' : 'directions'} />
                 {routed ? copy.hideRoute : copy.directions}
               </Button>
@@ -2123,6 +2141,7 @@ export function CenterCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={en.training.center.googleMapsHelp}
+                onClick={visitAsked}
               >
                 <Icon name="external" />
                 {en.training.center.googleMaps}
@@ -2136,11 +2155,16 @@ export function CenterCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={en.training.center.googleMapsHelp}
+                onClick={visitAsked}
               >
                 <Icon name="directions" />
                 {copy.directions}
               </a>
             )
+          )}
+
+          {askVisit && (
+            <VisitFeedback center={center} qualificationCode={code ?? undefined} routed />
           )}
 
           {readiness && openPathway && (

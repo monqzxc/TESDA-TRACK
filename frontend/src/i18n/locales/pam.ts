@@ -1483,8 +1483,6 @@ export const pam: Record<string, string> = {
   'Not relevant to what I need': 'E bagay king kailangan ku',
   Other: 'Aliwa pa',
   'Include my goal text with this report': 'Iapil ing teksto ning layunin ku king report a ini',
-  'Only the assigned reviewer will see it. Leave this unchecked if your goal contains personal information.':
-    'Ing mekatalagang tagasuri mu ing makakit kaniti. E me i-check nung atin personal a impormasyun ing layunin mu.',
   'Send report': 'Ipadala ing report',
   'Thanks for your feedback.': 'Salamat king feedback mu.',
   'Report sent for review.': 'Mipadala ing report para suriin.',
