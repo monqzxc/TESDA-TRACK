@@ -9,6 +9,7 @@ import { useHomeBar } from './useHomeBar.ts'
 import { useTheme } from '../theme/ThemeProvider.tsx'
 import { GetStartedButton } from '../features/home/landing/GetStartedButton.tsx'
 import { LandingBrand } from '../features/home/landing/LandingBrand.tsx'
+import { landingNavLink } from '../features/home/landing/styles.ts'
 
 export function HomeHeader() {
   const en = useCopy()
@@ -26,14 +27,10 @@ export function HomeHeader() {
         <LandingBrand compact />
         <nav
           aria-label={copy.sections}
-          className="flex flex-none items-center gap-6 max-[1281px]:hidden"
+          className="flex flex-none items-center gap-1 max-[1281px]:hidden"
         >
           {(['about', 'how', 'benefits'] as const).map((id) => (
-            <Link
-              key={id}
-              to={{ pathname: paths.home, hash: `#${id}` }}
-              className="rounded-6 py-2 text-14 font-normal text-(--l-ink) no-underline hover:underline"
-            >
+            <Link key={id} to={{ pathname: paths.home, hash: `#${id}` }} className={landingNavLink}>
               {copy.nav[id]}
             </Link>
           ))}

@@ -3,9 +3,9 @@ import { useCopy } from '../i18n/copy.ts'
 import { LanguageSelector } from '../i18n/LanguageSelector.tsx'
 import { paths } from '../paths.ts'
 import { LandingBrand } from '../features/home/landing/LandingBrand.tsx'
-import { wrap } from '../features/home/landing/styles.ts'
+import { wrap, landingNavLink } from '../features/home/landing/styles.ts'
 
-const link = 'rounded-6 text-14 text-(--l-body) no-underline hover:text-(--l-ink) hover:underline'
+const link = landingNavLink
 
 export function HomeFooter() {
   const en = useCopy()
@@ -15,7 +15,7 @@ export function HomeFooter() {
       <div className={`${wrap} flex flex-col gap-8`}>
         <div className="flex flex-wrap items-center justify-between gap-6">
           <LandingBrand />
-          <nav aria-label={copy.footer.nav} className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <nav aria-label={copy.footer.nav} className="flex flex-wrap items-center gap-x-1 gap-y-2">
             <Link to={{ pathname: paths.home, hash: '#about' }} className={link}>
               {copy.nav.about}
             </Link>
