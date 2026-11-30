@@ -38,7 +38,6 @@ import { paths } from '../../paths.ts'
 import { button } from '../../styles/buttons.ts'
 import { GOAL_MAX_LENGTH } from '../finder/key.ts'
 import { matchPathway } from '../training/recommendationApi.ts'
-import { useRoutesDrawn } from '../training/routeDraw.ts'
 import { useSavedCenters } from '../training/savedCenters.ts'
 import { useLocationWatch, useTrainingStore } from '../training/state.ts'
 import type { DemandMapArea } from '../training/CenterMapTypes.ts'
@@ -123,58 +122,6 @@ function useTabletUp() {
     () => (typeof window.matchMedia === 'function' ? window.matchMedia(TABLET_UP).matches : true),
     () => true,
   )
-}
-
-/** With reduced motion nothing slides, so there's no transition's end to wait for. */
-
-/** The longest everything over the map stays folded away waiting for the route to finish drawing (directions can
- * be slow or fail, and then nothing draws), and how long the pieces then take to come back one by one (app.css: six
- * pieces 500ms apart, each taking 460ms). */
-const ROUTE_INTRO_MAX_HOLD_MS = 6000
-const ROUTE_INTRO_REVEAL_MS = 5 * 500 + 460
-
-type IntroPhase = 'hidden' | 'revealing' | null
-
-/**
- * While a route draws: 'hidden', everything floating over the map folded away until the line reaches the center
- * (routeDraw's useRoutesDrawn); then 'revealing', the pieces coming back one at a time; then null, at rest. Every new
- * route, or another travel mode of it, starts again; closing the route ends it at once. Nothing folds away for a
- * learner who asked for less motion.
- */
-function useRouteIntro(routeKey: string | null): IntroPhase {
-  const drawnCount = useRoutesDrawn((state) => state.count)
-  const [state, setState] = useState<{ key: string | null; phase: IntroPhase; since: number }>({
-    key: routeKey,
-    phase: null,
-    since: drawnCount,
-  })
-  // During render, so the panel never shows for a frame before it folds.
-  if (state.key !== routeKey) {
-    setState({
-      key: routeKey,
-      phase: routeKey && !prefersReducedMotion() ? 'hidden' : null,
-      since: drawnCount,
-    })
-  }
-  const phase = state.key === routeKey ? state.phase : null
-  // The line has arrived: the pieces come back.
-  if (phase === 'hidden' && state.key === routeKey && drawnCount > state.since) {
-    setState({ ...state, phase: 'revealing' })
-  }
-  useEffect(() => {
-    if (!phase) return
-    const timer = window.setTimeout(
-      () =>
-        setState((now) =>
-          now.key === routeKey
-            ? { ...now, phase: now.phase === 'hidden' ? 'revealing' : null }
-            : now,
-        ),
-      phase === 'hidden' ? ROUTE_INTRO_MAX_HOLD_MS : ROUTE_INTRO_REVEAL_MS,
-    )
-    return () => window.clearTimeout(timer)
-  }, [phase, routeKey])
-  return phase
 }
 
 /**
@@ -458,9 +405,8 @@ export default function ExplorePage() {
   // route has the map to itself.
   const routeFocus = Boolean(route && selected)
   const routeViews = routeFocus && !guided && tabletUp
-  const intro = useRouteIntro(route && selected ? `${selected.id}:${travelMode}` : null)
-  // While a route draws the search bar stays, but the panel under it folds down to it, and opens again with the reveal.
-  const folded = collapsed || intro === 'hidden'
+  // Opening a preview or drawing a route must not collapse the learner's results.
+  const folded = collapsed
 
   const select = (
     id: string,
@@ -551,13 +497,6 @@ export default function ExplorePage() {
   // Folded to its button until the learner opens it, so the map and a route stay in view.
   const [aroundOpen, setAroundOpen] = useAroundYouOpen(false)
   const aroundFloats = Boolean(aroundPlan && tabletUp)
-  // A route takes the map's right side: the card folds back to its button, the Filters stay a button too.
-  const routeId = route ? selectedId : null
-  useEffect(() => {
-    if (routeId) setAroundOpen(false)
-    // Only as a route starts: the learner can open the card again over it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeId])
   // Over the map, a button in the map's button column, under the account button and above Filters.
   const aroundIcon = aroundFloats && !guided
   const aroundTop = 14 + ACCOUNT_ROOM
@@ -768,7 +707,6 @@ export default function ExplorePage() {
       // --map-account-room: how far from the right the chips and the map's status line stop, clear of the account
       // button at the top right: 70px for the round icon, more for a guest's "Sign in with TSP" pill.
       className="relative isolate h-dvh w-full overflow-hidden bg-map-water [--map-account-room:70px] [&:has([data-map-signin])]:[--map-account-room:176px]"
-      data-route-intro={intro ?? undefined}
       data-plain-controls={guided || undefined}
       data-legend-top={guided || undefined}
       data-legend-hidden={routeFocus || undefined}
@@ -858,9 +796,6 @@ export default function ExplorePage() {
               }
               radiusKm={view === 'demand' ? null : pickedRange}
               route={route}
-              // While the route draws the panels fold away: the whole route on the whole map. Once it has arrived and
-              // they come back, it moves over to the right, beside the list and the center's preview.
-              routeWide={intro === 'hidden'}
               travelMode={travelMode}
               onTravelMode={(mode) => store().setTravelMode(mode)}
               canRoute={canRoute}
@@ -1064,7 +999,6 @@ export default function ExplorePage() {
           className={cx(
             // On a phone, a frame over the whole map that takes no presses itself: the search bar at its top, and the
             // results in a sheet at its bottom.
-            // Not an intro piece itself: the search bar stays put while a route draws, and only what is under it folds away.
             'pointer-events-none absolute top-0 right-0 bottom-0 left-0 z-[1000] flex flex-col',
             // From a tablet up, one card at the top left. Folded, a slim search bar; open, the search row with the
             // results under it. Only the body below the row scrolls.
