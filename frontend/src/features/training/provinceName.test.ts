@@ -4,9 +4,9 @@ import { provinceName } from './provinceName.ts'
 // QA-2026-11-29-N5 (US-0014 AC3): each province once, whichever list a center comes from.
 describe('provinceName', () => {
   it.each([
-    ['CaMaNaVa', 'CAMANAVA'],
-    ['MuntiParLasTaPat', 'MUNTIPARLASTAPAT'],
-    ['PaMaMariSan', 'PAMAMARISAN'],
+    ['CAMANAVA', 'CaMaNaVa'],
+    ['MUNTIPARLASTAPAT', 'MuntiParLasTaPat'],
+    ['PAMAMARISAN', 'PaMaMariSan'],
     ['Maguindanao del Norte', 'Maguindanao Del Norte'],
     ['Misamis Occidental', 'MIsamis Occidental'],
     ['Tawi-Tawi', 'Tawi-tawi'],

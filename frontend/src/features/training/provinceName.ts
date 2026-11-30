@@ -8,9 +8,9 @@ const SMALL_WORDS = new Set(['de', 'del', 'of', 'y'])
 // Folded spellings whose name isn't plain title case, or that another list calls something else.
 const NAMES: Readonly<Record<string, string>> = {
   // TESDA's NCR districts, named after their cities.
-  camanava: 'CaMaNaVa',
-  muntiparlastapat: 'MuntiParLasTaPat',
-  pamamarisan: 'PaMaMariSan',
+  camanava: 'CAMANAVA',
+  muntiparlastapat: 'MUNTIPARLASTAPAT',
+  pamamarisan: 'PAMAMARISAN',
   pasmak: 'Pasay-Makati',
   'manila city': 'City of Manila',
   'mt. province': 'Mountain Province',
