@@ -45,6 +45,8 @@ import {
   type Related,
 } from './explore.ts'
 import type { AssessmentWhy, RankedCenter } from './recommend.ts'
+import { CenterVerdict } from './CenterVerdict.tsx'
+import type { VerdictSource } from './verdict.ts'
 import { useExploreStore, type Explore } from './useExplore.ts'
 import { ASSESS_FIRST, type QualificationFit } from '../tsp/passport.ts'
 import { splitPhones } from '../../lib/phone.ts'
@@ -1989,6 +1991,7 @@ export function CenterCard({
   canRoute,
   routeFrom,
   config,
+  verdict,
   onBack,
   onRoute,
   onHideRoute,
@@ -2001,6 +2004,8 @@ export function CenterCard({
   /** The learner's location, when routes by car, bike and on foot can be loaded from it. */
   routeFrom: Point | null
   config: ClientConfig | undefined
+  /** What the verdict card weighs the center with; without it, no card. */
+  verdict?: VerdictSource
   onBack: () => void
   onRoute: () => void
   /** Clears the drawn route, so every center is back on the map. */
@@ -2059,6 +2064,14 @@ export function CenterCard({
         </div>
 
         <div className="flex flex-col gap-3 p-4">
+          {/* How good a pick it is, and why: once the route has drawn, or at once without one. */}
+          <CenterVerdict
+            center={center}
+            code={code}
+            source={verdict}
+            qualifications={listedFor}
+            waitForRoute={routed}
+          />
           <FoldedProvenance value={center.provenance} />
           {!askVisit && (
             <CenterSuggestionFeedback

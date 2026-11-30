@@ -2285,4 +2285,36 @@ export const tl: Record<string, string> = {
     'Ang mga administrator lang ng TESDA Track ang makakakita nito. Huwag itong lagyan ng tsek kung may personal na impormasyon ang iyong layunin.',
   'Administrators can read reports about suggestions and learners’ feedback on centers here.':
     'Dito mababasa ng mga administrator ang mga ulat tungkol sa mga mungkahi at ang puna ng mga mag-aaral sa mga center.',
+  // The verdict card on an opened center (CenterVerdict).
+  'How this center fits you': 'Gaano kaangkop sa iyo ang center na ito',
+  'Best pick': 'Pinakamainam na pili',
+  'Great pick': 'Magandang pili',
+  'Good option': 'Maayos na opsyon',
+  'Not the best route': 'Hindi ang pinakamainam na ruta',
+  'We recommend this center!': 'Inirerekomenda namin ang center na ito!',
+  'This center is a great choice.': 'Magandang pagpipilian ang center na ito.',
+  'This center is a good option.': 'Maayos na opsyon ang center na ito.',
+  'This center can still work for you.': 'Puwede mo pa ring piliin ang center na ito.',
+  'It’s the closest training center to you ({0}).':
+    'Ito ang pinakamalapit na training center sa iyo ({0}).',
+  'It’s the closest assessment center to you ({0}).':
+    'Ito ang pinakamalapit na assessment center sa iyo ({0}).',
+  'It’s within your {1} km range ({0}).': 'Pasok ito sa {1} km na layo mo ({0}).',
+  'It’s {0} from you.': '{0} ito mula sa iyo.',
+  'It’s {0} away, past your {1} km range, so the trip takes longer.':
+    '{0} ang layo nito, lampas sa {1} km na layo mo, kaya mas matagal ang biyahe.',
+  'It offers {0}, which fits what you’re looking for.':
+    'Nag-aalok ito ng {0}, na angkop sa hinahanap mo.',
+  'It doesn’t list {0} yet, so ask what it can offer you.':
+    'Wala pa itong nakalistang {0}, kaya magtanong kung ano ang maiaalok nila sa iyo.',
+  'Jobs for it are in demand in {0}.': 'Hinahanap sa {0} ang mga trabaho para rito.',
+  'It has an open assessment schedule with seats.':
+    'May bukas itong iskedyul ng pagtatasa na may bakanteng upuan.',
+  'Check its details with the center before you go.':
+    'Kumpirmahin muna ang mga detalye nito sa center bago ka pumunta.',
+  'For the best overall fit, also look at {0}.':
+    'Para sa pinakaangkop sa lahat, tingnan din ang {0}.',
+  'A scholarship is open here.': 'May bukas na scholarship dito.',
+  'Your Skill Passport shows you may be ready for its assessment.':
+    'Ayon sa Skill Passport mo, maaaring handa ka na sa pagtatasa nito.',
 }

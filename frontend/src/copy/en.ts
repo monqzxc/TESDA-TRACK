@@ -2861,6 +2861,42 @@ export const en = {
       none: 'No center offers this qualification yet.',
       needPlace: 'Share your location or type a city to see the centers ranked for you.',
     },
+    // The card on an opened center, once its route has drawn: how good a pick it is and why (CenterVerdict).
+    verdict: {
+      label: 'How this center fits you',
+      tiers: {
+        best: 'Best pick',
+        good: 'Great pick',
+        fair: 'Good option',
+        far: 'Not the best route',
+      },
+      lead: {
+        best: 'We recommend this center!',
+        good: 'This center is a great choice.',
+        fair: 'This center is a good option.',
+        far: 'This center can still work for you.',
+      },
+      trip: {
+        nearest: {
+          training: (trip: string) => `It’s the closest training center to you (${trip}).`,
+          assessment: (trip: string) => `It’s the closest assessment center to you (${trip}).`,
+        },
+        inRange: (trip: string, km: number) => `It’s within your ${km} km range (${trip}).`,
+        near: (trip: string) => `It’s ${trip} from you.`,
+        outside: (trip: string, km: number) =>
+          `It’s ${trip} away, past your ${km} km range, so the trip takes longer.`,
+      },
+      fits: (qualification: string) =>
+        `It offers ${qualification}, which fits what you’re looking for.`,
+      missing: (qualification: string) =>
+        `It doesn’t list ${qualification} yet, so ask what it can offer you.`,
+      demand: (region: string) => `Jobs for it are in demand in ${region}.`,
+      scholarship: 'A scholarship is open here.',
+      schedule: 'It has an open assessment schedule with seats.',
+      ready: 'Your Skill Passport shows you may be ready for its assessment.',
+      check: 'Check its details with the center before you go.',
+      alternative: (name: string) => `For the best overall fit, also look at ${name}.`,
+    },
     // "Jobs posted in <province>" in the results, when the nearest training is far (QA: jobs in the learner's province).
     provinceJobs: {
       heading: (province: string) => `Jobs posted in ${province}`,

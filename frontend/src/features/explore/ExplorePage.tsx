@@ -39,6 +39,7 @@ import { button } from '../../styles/buttons.ts'
 import { GOAL_MAX_LENGTH } from '../finder/key.ts'
 import { matchPathway } from '../training/recommendationApi.ts'
 import { useRoutesDrawn } from '../training/routeDraw.ts'
+import type { VerdictSource } from './verdict.ts'
 import { useSavedCenters } from '../training/savedCenters.ts'
 import { useLocationWatch, useTrainingStore } from '../training/state.ts'
 import type { DemandMapArea } from '../training/CenterMapTypes.ts'
@@ -381,6 +382,18 @@ export default function ExplorePage() {
   // A center saved from the map remembers the qualification it was opened for, else the one in focus.
   const { saved, toggleSaved } = useSavedCenters(selectedCode ?? focusCode)
   const codes = new Set(matches.map((match) => match.qualification.code))
+  // What an opened center's verdict card is weighed with: the list's ranking, every center, and the learner's range.
+  const verdictSource = useMemo<VerdictSource>(
+    () => ({
+      ranked: explore.ranked,
+      focusCode: explore.demandCode,
+      focusName: explore.focusName ?? null,
+      centers: explore.allCenters,
+      rangeKm: explore.rangeKm,
+      searched: Boolean(search),
+    }),
+    [explore.ranked, explore.demandCode, explore.focusName, explore.allCenters, explore.rangeKm, search],
+  )
   // With a search, the pins are the centers listing a matched qualification; without one, every center. "Listing"
   // is the results panel's own test (offers), so a center accredited to assess a qualification without a dated
   // schedule is pinned as well as listed.
@@ -706,6 +719,7 @@ export default function ExplorePage() {
             canRoute={canRoute}
             routeFrom={route ? origin : null}
             config={config}
+            verdict={verdictSource}
             onClose={back}
             onRoute={() => store().showRoute(panelCenter.id)}
           />
@@ -717,6 +731,7 @@ export default function ExplorePage() {
             canRoute={canRoute}
             routeFrom={route ? origin : null}
             config={config}
+            verdict={verdictSource}
             onBack={back}
             onRoute={() => store().showRoute(panelCenter.id)}
             onHideRoute={() => store().showRoute(null)}
@@ -1212,6 +1227,7 @@ export default function ExplorePage() {
           canRoute={canRoute}
           routeFrom={route ? origin : null}
           config={config}
+          verdict={verdictSource}
           onClose={back}
           onRoute={() => store().showRoute(selected.id)}
           className="intro-piece absolute top-3 bottom-3 left-[384px] z-[1000] w-[380px] shadow-[0_8px_28px_-6px_rgb(var(--track-shadow-rgb)/0.22)] [--intro-order:2] motion-safe:animate-enter-forward"

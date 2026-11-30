@@ -22,6 +22,8 @@ import { placeLabel, type Center, type Point } from '../training/centers.ts'
 import { ScholarshipSummary } from '../training/ScholarshipSummary.tsx'
 import { TripMeta, useCenterDetails } from './Panels.tsx'
 import { useExploreStore } from './useExplore.ts'
+import { CenterVerdict } from './CenterVerdict.tsx'
+import type { VerdictSource } from './verdict.ts'
 
 // A center opened from the skills list (the UI/UX team's preview, 2026-11-27): a photo across the top with Close and a
 // flag to raise a concern, its name and trip, then two tabs: Overview (the center's information and the travel time)
@@ -86,6 +88,7 @@ export function CenterPreview({
   routeFrom,
   config,
   onClose,
+  verdict,
   onRoute,
   className,
 }: {
@@ -97,6 +100,8 @@ export function CenterPreview({
   /** The learner's location, when routes can be loaded from it. */
   routeFrom: Point | null
   config: ClientConfig | undefined
+  /** What the verdict card weighs the center with; without it, no card. */
+  verdict?: VerdictSource
   onClose: () => void
   onRoute: () => void
   className?: string
@@ -190,6 +195,15 @@ export function CenterPreview({
           id="overview"
           className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-3 outline-none"
         >
+          {/* How good a pick it is, and why: once the route has drawn, at the top where it's seen first. */}
+          <CenterVerdict
+            center={center}
+            code={code}
+            source={verdict}
+            qualifications={listedFor}
+            waitForRoute={canShowRoute}
+            compact
+          />
           <section className="flex flex-col gap-2">
             <h3 className={sectionHeading}>
               <Icon name="info" />
