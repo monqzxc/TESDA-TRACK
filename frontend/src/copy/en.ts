@@ -3362,6 +3362,21 @@ export const en = {
           'Share your location or type a city to see your best place to train and get assessed.',
         analysis: 'Analysis',
         close: 'Close the analysis',
+        // The "i" beside a picked qualification: a short why, opened on hover, with the way into the Library.
+        preview: {
+          label: (name: string) => `Why ${name} fits you`,
+          title: 'Why this fits you',
+          skills: (skills: string, strength: string) =>
+            `It matches your skills: ${skills}. A ${strength} for your search.`,
+          words: (words: string, strength: string) =>
+            `It covers what you searched for: “${words}”. A ${strength} for your search.`,
+          reason: (reason: string, strength: string) => `${reason}. A ${strength} for your search.`,
+          plain: (strength: string) => `A ${strength} for your search.`,
+          train: (center: string) => `Nearest place to train: ${center}`,
+          assess: (center: string) => `Nearest place to get assessed: ${center}`,
+          jobs: (titles: string) => `Jobs it leads to: ${titles}.`,
+          library: 'View in Qualification Library',
+        },
         // The dialog behind the Analysis button: why each of the three cards was picked, from the same records.
         why: {
           title: 'Why these are best for you',

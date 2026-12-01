@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ToggleButton } from 'react-aria-components'
+import { Link, useLocation } from 'react-router'
+import { useQualifications } from '../../api/queries.ts'
+import { HoverInfo } from '../../components/HoverInfo.tsx'
 import { Icon, type IconName } from '../../components/Icon.tsx'
 import { ModalDialog } from '../../components/ModalDialog.tsx'
 import { useCopy } from '../../i18n/copy.ts'
+import { ncLevel } from '../../lib/qualifications.ts'
 import { cx } from '../../lib/style.ts'
+import { paths } from '../../paths.ts'
 import { button } from '../../styles/buttons.ts'
 import type { Match } from '../finder/api.ts'
+import { qualificationHref } from '../library/QualificationCard.tsx'
 import type { CenterKind } from '../training/address.ts'
 import { friendlyDay, type Center } from '../training/centers.ts'
 import type { View } from './ExplorePage.tsx'
@@ -404,6 +410,7 @@ function QualificationRow({
   first,
   pick,
   highlightId = null,
+  today,
   onSelect,
 }: {
   row: Row
@@ -413,6 +420,8 @@ function QualificationRow({
   pick?: string
   /** The center last opened from the list or the map: its entry is marked. */
   highlightId?: string | null
+  /** In Best for you: today, so the (i) preview can name the next start date. */
+  today?: string
   onSelect: (id: string, code: string) => void
 }) {
   const en = useCopy()
@@ -434,14 +443,22 @@ function QualificationRow({
       )}
     >
       {pick && (
-        <PickLabel
-          tone={tone}
-          label={
-            row.outsideRange === undefined
-              ? pick
-              : en.explore.ranked.reasons.outside(row.outsideRange)
-          }
-        />
+        // The (i) that previews why this pick fits sits at the end of its label, so the name keeps its lines.
+        <div className="flex items-start justify-between gap-2">
+          <PickLabel
+            tone={tone}
+            label={
+              row.outsideRange === undefined
+                ? pick
+                : en.explore.ranked.reasons.outside(row.outsideRange)
+            }
+          />
+          {today && tone !== 'both' && (
+            <span className="-mt-1 -mr-1 flex-none">
+              <QualificationPreview kind={tone} row={row} today={today} />
+            </span>
+          )}
+        </div>
       )}
       <div className="flex items-start justify-between gap-2">
         <p className="m-0 min-w-0 text-13 leading-[1.35] font-bold text-navy">
@@ -513,6 +530,109 @@ function QualificationRow({
         <p className="m-0 mt-1.5 text-12 text-muted">{copy.none}</p>
       )}
     </li>
+  )
+}
+
+/**
+ * What a match was found by: the learner's own words ("Matched your words: truck") or their skills or jobs ("Matched 2
+ * of your 2 skills or jobs: welding, metal cutting"), without the prefix. Null when the reason names neither.
+ */
+function matchedBy(reason: string): { by: 'words' | 'skills'; text: string } | null {
+  const [words, skills] = REASON_PREFIXES
+  const by = words.test(reason) ? 'words' : skills.test(reason) ? 'skills' : null
+  const text =
+    by &&
+    reason
+      .replace(by === 'words' ? words : skills, '')
+      .trim()
+      .replace(/\.$/, '')
+  return by && text ? { by, text } : null
+}
+
+/**
+ * The (i) beside a Best for you pick: why it fits (the skills it matched and how well), what the center says it
+ * teaches, the nearest center with its next start or schedule, the jobs it leads to, its level, and the way into the
+ * Qualification Library. Every line comes from records already on the page; a line without its fact is left out.
+ */
+function QualificationPreview({ kind, row, today }: { kind: CenterKind; row: Row; today: string }) {
+  const en = useCopy()
+  const all = en.explore.skillList
+  const copy = all.best.preview
+  const why = all.best.why
+  const { pathname } = useLocation()
+  const catalog = useQualifications().data
+  const { match, center } = row
+  const code = match.qualification.code
+  const entry = catalog?.find((q) => q.code === code)
+  const level = all.strength[strength(match)].toLowerCase()
+  const found = matchedBy(match.reason)
+  const lines: string[] = [
+    found
+      ? copy[found.by](found.text, level)
+      : match.reason
+        ? copy.reason(match.reason.replace(/\.$/, ''), level)
+        : copy.plain(level),
+  ]
+  if (center) {
+    const programs =
+      kind === 'training' ? center.programs.filter((p) => p.qualification.code === code) : []
+    const about = programs.find((p) => p.description)?.description
+    if (about) lines.push(about)
+    const town = center.city ?? center.province ?? center.region
+    const km = center.distanceKm == null ? null : `${roundKm(center.distanceKm)} km`
+    const place = [center.name, km, town].filter(Boolean).join(' · ')
+    lines.push(kind === 'training' ? copy.train(place) : copy.assess(place))
+    if (kind === 'training') {
+      const next = programs
+        .map((p) => p.start_date)
+        .filter((day): day is string => Boolean(day && day >= today))
+        .sort()[0]
+      if (next) lines.push(why.starts(friendlyDay(next, today)))
+      if (programs.some((p) => p.scholarship_open)) lines.push(why.scholarship)
+    } else {
+      const next = center.schedules
+        .filter(
+          (s) =>
+            s.qualification.code === code &&
+            s.status === 'open' &&
+            s.scheduled_at.slice(0, 10) >= today,
+        )
+        .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))[0]
+      if (next)
+        lines.push(
+          why.schedule(friendlyDay(next.scheduled_at.slice(0, 10), today), next.seats_left),
+        )
+      else if (center.accredited.includes(code)) lines.push(why.accredited)
+    }
+  }
+  if (entry?.possible_jobs.length)
+    lines.push(copy.jobs(entry.possible_jobs.slice(0, 3).map(readable).join(', ')))
+  const nc = ncLevel(match.qualification.name)
+  const facts = [
+    nc && en.qualification.tags.level(nc),
+    entry?.competencies.length && en.qualification.tags.competencies(entry.competencies.length),
+    match.qualification.sector,
+  ].filter(Boolean)
+  return (
+    <HoverInfo label={copy.label(match.qualification.name)} title={copy.title} tone={kind}>
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+        {lines.map((line) => (
+          <li key={line} className="text-13 leading-[1.5] font-normal text-ink">
+            {line}
+          </li>
+        ))}
+      </ul>
+      {facts.length > 0 && (
+        <p className="m-0 text-12 leading-[1.4] font-normal text-muted">{facts.join(' · ')}</p>
+      )}
+      <Link
+        to={qualificationHref(code, pathname.startsWith(paths.tspWebview))}
+        className="rounded-4 mt-1 inline-flex items-center gap-1 self-start text-13 font-semibold text-blue underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-focus"
+      >
+        {copy.library}
+        <Icon name="arrowRight" size="0.85rem" />
+      </Link>
+    </HoverInfo>
   )
 }
 
@@ -1085,6 +1205,7 @@ function BestSection({
             tone="training"
             first
             pick={best.training}
+            today={explore.today}
             onSelect={onSelect}
           />
         )}
@@ -1094,6 +1215,7 @@ function BestSection({
             tone="assessment"
             first
             pick={best.assessment}
+            today={explore.today}
             onSelect={onSelect}
           />
         )}

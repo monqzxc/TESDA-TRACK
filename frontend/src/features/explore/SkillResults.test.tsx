@@ -472,6 +472,40 @@ describe('the skills list', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('Best for you: the (i) beside a pick previews why it fits, and links to the Library', async () => {
+    server.use(
+      http.get('*/api/v1/qualifications', () =>
+        HttpResponse.json([
+          { ...WELDING, possible_jobs: ['Welder', 'Fabricator'], competencies: [] },
+        ]),
+      ),
+    )
+    const user = userEvent.setup()
+    renderPage()
+    const heading = await screen.findByRole('heading', { name: 'Best for you' }, LONG)
+    const best = within(heading.closest('section')!)
+    const info = await best.findByRole('button', { name: `Why ${WELDING.name} fits you` }, LONG)
+    // Hovering is enough on a desktop.
+    await user.hover(info)
+    const preview = await screen.findByRole('dialog', { name: 'Why this fits you' }, LONG)
+    const card = within(preview)
+    expect(card.getByText(/It matches your skills: welding, metal cutting/)).toBeInTheDocument()
+    expect(card.getByText(/Manila Welding Institute/)).toBeInTheDocument()
+    expect(card.getByText('A scholarship is open for this program now.')).toBeInTheDocument()
+    expect(
+      await card.findByText('Jobs it leads to: Welder, Fabricator.', {}, LONG),
+    ).toBeInTheDocument()
+    expect(card.getByRole('link', { name: /View in Qualification Library/ })).toHaveAttribute(
+      'href',
+      `/qualifications/${WELDING.code}`,
+    )
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // A press opens it too.
+    await user.click(info)
+    expect(await screen.findByRole('dialog', { name: 'Why this fits you' })).toBeInTheDocument()
+  })
+
   it('a center opens its preview: photo, flag, Overview and Qualifications', async () => {
     const user = userEvent.setup()
     renderPage()
