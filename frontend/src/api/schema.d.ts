@@ -2366,6 +2366,21 @@ export interface components {
             /** Reviewer Note */
             reviewer_note?: string | null;
         };
+        /** AreaCity */
+        AreaCity: {
+            /**
+             * Locality
+             * @description The city or municipality as the postings name it, with its province
+             */
+            locality: string;
+            /** Posting Count */
+            posting_count: number;
+            /**
+             * Salary Median
+             * @description Median monthly salary stated among its records, PHP
+             */
+            salary_median?: number | null;
+        };
         /** AreaJob */
         AreaJob: {
             /** Title */
@@ -2428,6 +2443,11 @@ export interface components {
             localities: string[];
             /** Areas */
             areas: components["schemas"]["JobArea"][];
+            /**
+             * Cities
+             * @description With a region filter: the cities its records name, most records first
+             */
+            cities?: components["schemas"]["AreaCity"][];
             /** Snapshot Dates */
             snapshot_dates: string[];
             /** Posted Between */

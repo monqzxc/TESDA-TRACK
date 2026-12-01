@@ -27,7 +27,7 @@ import {
 } from './demandApi.ts'
 import { ReasonList, useReasonLines } from './DemandPanel.tsx'
 import { AroundYouDetail, type Detail, type DetailArea } from './AroundYouDetail.tsx'
-import type { Center } from '../training/centers.ts'
+import type { Center, Point } from '../training/centers.ts'
 import { readable } from './jobDisplay.ts'
 
 /** Whether the card is folded to its pill, kept for the visit (this tab) once the learner chooses. */
@@ -67,6 +67,8 @@ export interface AroundYouCardProps {
   centers?: readonly Center[]
   /** A center chosen in the details: open it on the map, for the qualification. */
   onCenter?: (id: string, code: string) => void
+  /** Where distances are measured from. */
+  reference?: Point | null
   className?: string
   style?: CSSProperties
   /** How tall the open card may grow, over the map. */
@@ -98,6 +100,7 @@ export function AroundYouCard({
   onQualification,
   centers = [],
   onCenter,
+  reference,
   className,
   style,
   bodyStyle,
@@ -152,6 +155,7 @@ export function AroundYouCard({
       onTrail={setTrail}
       onQualification={onQualification}
       onCenter={onCenter}
+      reference={reference}
     />
   )
   if (icon)

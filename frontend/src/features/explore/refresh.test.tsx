@@ -1,8 +1,8 @@
 import userEvent from '@testing-library/user-event'
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithAuth } from '../../test/account.tsx'
 import { server } from '../../test/server.ts'
 import { manilaInstitute, REGIONS, weldingProgram } from '../../test/training.ts'
@@ -34,7 +34,7 @@ async function reload() {
     (key) => [key, window.sessionStorage.getItem(key)] as const,
   )
   useExploreStore.setState({ draft: '', search: null, rangeKm: NEAR_KM, rangeChosen: false })
-  useTrainingStore.setState({ placeText: '', useLocation: false, location: null })
+  useTrainingStore.setState({ placeText: '', sharing: null, useLocation: false, location: null })
   // Emptying memory saves the empty state; a reload would have found what was there before.
   for (const [key, value] of saved) {
     if (value === null) window.sessionStorage.removeItem(key)
@@ -52,6 +52,7 @@ beforeEach(() => {
     location: null,
     locating: false,
     placeText: '',
+    sharing: null,
     locationError: null,
     askedOnOpen: true,
   })
@@ -102,6 +103,89 @@ describe('Career Map after a refresh', () => {
     expect(JSON.parse(window.sessionStorage.getItem(PLACE_KEY)!).state).toEqual({
       placeText: 'Manila',
       placePoint: null,
+      sharing: null,
+    })
+  })
+
+  // QA-2026-11-28-NEW1 (US-0005 AC4): in a browser that already allows the location, a refresh doesn't undo the choice.
+  describe('where the browser already allows the location', () => {
+    const watchPosition = vi.fn((found: PositionCallback) => {
+      found({
+        coords: { latitude: 10.3157, longitude: 123.8854, accuracy: 20 },
+      } as GeolocationPosition)
+      return 1
+    })
+    beforeEach(() => {
+      watchPosition.mockClear()
+      vi.stubGlobal('navigator', {
+        ...window.navigator,
+        userAgent: window.navigator.userAgent,
+        language: 'en',
+        onLine: true,
+        geolocation: { watchPosition, clearWatch: vi.fn() },
+        permissions: { query: () => Promise.resolve({ state: 'granted' }) },
+      })
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    const open = () =>
+      renderWithAuth(
+        <MemoryRouter initialEntries={['/explore']}>
+          <ExplorePage />
+        </MemoryRouter>,
+      )
+    const settled = async () => {
+      await screen.findByRole('searchbox')
+      await act(async () => new Promise((done) => setTimeout(done, 50)))
+    }
+
+    it('keeps sharing off and the typed place', async () => {
+      useTrainingStore.getState().setUseLocation(true)
+      useTrainingStore.getState().setUseLocation(false)
+      useTrainingStore.getState().setPlaceText('Manila')
+      watchPosition.mockClear()
+      await reload()
+      open()
+      await settled()
+      expect(watchPosition).not.toHaveBeenCalled()
+      expect(screen.queryByRole('dialog', { name: 'Open Location?' })).toBeNull()
+      expect(useTrainingStore.getState()).toMatchObject({
+        useLocation: false,
+        location: null,
+        placeText: 'Manila',
+      })
+    })
+
+    it('keeps sharing off without a typed place too, until the learner turns it on', async () => {
+      useTrainingStore.getState().setUseLocation(false)
+      await reload()
+      open()
+      await settled()
+      expect(watchPosition).not.toHaveBeenCalled()
+      act(() => useTrainingStore.getState().setUseLocation(true))
+      expect(useTrainingStore.getState()).toMatchObject({ useLocation: true, sharing: 'on' })
+    })
+
+    it('keeps a place typed without ever sharing', async () => {
+      useTrainingStore.getState().setPlaceText('Manila')
+      await reload()
+      open()
+      await settled()
+      expect(watchPosition).not.toHaveBeenCalled()
+    })
+
+    it('still turns sharing back on after a refresh when it was on', async () => {
+      useTrainingStore.getState().setUseLocation(true)
+      watchPosition.mockClear()
+      await reload()
+      open()
+      await waitFor(() => expect(watchPosition).toHaveBeenCalled())
+      expect(useTrainingStore.getState().useLocation).toBe(true)
+    })
+
+    it('still turns sharing on when the page first opens', async () => {
+      open()
+      await waitFor(() => expect(watchPosition).toHaveBeenCalled())
     })
   })
 

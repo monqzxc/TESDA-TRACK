@@ -1,5 +1,6 @@
 import type { components } from '../../api/schema.d.ts'
 import { paths } from '../../paths.ts'
+import { provinceName } from './provinceName.ts'
 
 // Training & Assessment's address: its filters are in the query, so a search can be shared and Back returns to it
 // (the plan's "Pages and addresses"). A learner's location never is, nor a place they typed: those stay in the page.
@@ -92,7 +93,7 @@ export function readTrainingAddress(query: URLSearchParams): TrainingFilters {
       KINDS.includes(kind as CenterKind),
     ),
     region: query.get(p.region) || null,
-    province: query.get(p.province) || null,
+    province: provinceName(query.get(p.province)),
     qualifications: unique(query.getAll(p.qualification)),
     mode: oneOf(DELIVERY_MODES, query.get(p.mode)),
     within: oneOf(WINDOWS, query.get(p.within)),

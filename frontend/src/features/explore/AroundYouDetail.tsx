@@ -11,7 +11,8 @@ import { cx } from '../../lib/style.ts'
 import { jobPostingPath } from '../../paths.ts'
 import { button } from '../../styles/buttons.ts'
 import { listingsQuery } from '../training/api.ts'
-import { placeLabel, type Center, type Program } from '../training/centers.ts'
+import { placeLabel, type Center, type Point, type Program } from '../training/centers.ts'
+import { JobCities } from './CitiesHiring.tsx'
 import {
   coreSkills,
   qualificationsForJob,
@@ -56,6 +57,8 @@ interface AroundYouDetailProps {
   onQualification: (code: string, name: string) => void
   /** Open one center on the map, for the qualification. */
   onCenter?: (id: string, code: string) => void
+  /** The learner's place, for how far the cities hiring are. */
+  reference?: Point | null
 }
 
 const focusRing =
@@ -75,6 +78,7 @@ export function AroundYouDetail({
   onTrail,
   onQualification,
   onCenter,
+  reference,
 }: AroundYouDetailProps) {
   const copy = useCopy().explore.aroundYou.details
   const current = trail.at(-1) ?? null
@@ -148,6 +152,7 @@ export function AroundYouDetail({
           <JobBody
             title={detail.title}
             linked={detail.linked ?? null}
+            reference={reference}
             area={area}
             catalog={catalog}
             centers={centers}
@@ -337,7 +342,9 @@ function JobBody({
   centers,
   go,
   onCenter,
+  reference,
 }: {
+  reference?: Point | null
   title: string
   linked: string | null
   area: DetailArea | null
@@ -370,6 +377,7 @@ function JobBody({
           )}
         </p>
       )}
+      {area && <JobCities title={job?.title ?? title} place={area.place} from={reference} />}
       {area && <Postings title={job?.title ?? title} place={area.place} />}
       <Section icon="award" title={details.forJob}>
         {qualifications.length ? (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ToggleButton } from 'react-aria-components'
 import { Icon, type IconName } from '../../components/Icon.tsx'
 import { ModalDialog } from '../../components/ModalDialog.tsx'
@@ -12,6 +12,7 @@ import type { View } from './ExplorePage.tsx'
 import { travelTime } from '../training/format.ts'
 import { countedCenters, estimateMinutes, offers, roundKm, strength } from './explore.ts'
 import { NoCenterSuggestion } from './NoCenterSuggestion.tsx'
+import { JobCities, QualificationCities } from './CitiesHiring.tsx'
 import { FindJobs } from './FindJobs.tsx'
 import { ProvinceJobs } from './ProvinceJobs.tsx'
 import { readable } from './jobDisplay.ts'
@@ -124,6 +125,30 @@ function rowsFor(
     })
     .filter((row) => row.center !== null)
     .slice(0, PER_SECTION)
+}
+
+/**
+ * The centers Best for you names: the first of the training list and of the assessment list. None without a place to
+ * measure from, when no center is called best.
+ */
+export function bestPicks(
+  explore: Pick<Explore, 'matches' | 'centers' | 'rangeKm' | 'reference'>,
+): { training?: Center; assessment?: Center } {
+  if (!explore.reference) return {}
+  const first = (kind: CenterKind) =>
+    rowsFor(kind, explore.matches, explore.centers, explore.rangeKm, true)[0]?.center ?? undefined
+  return { training: first('training'), assessment: first('assessment') }
+}
+
+/** With the skills list and a search, the map's starred centers are the list's own picks, so the two always agree. */
+export function useListPicks(explore: Explore, list: boolean): Explore {
+  const { matches, centers, rangeKm, reference, search } = explore
+  const recommendedIds = useMemo(() => {
+    if (!list || !search) return null
+    const { training, assessment } = bestPicks({ matches, centers, rangeKm, reference })
+    return [training, assessment].flatMap((center) => (center ? [center.id] : []))
+  }, [list, search, matches, centers, rangeKm, reference])
+  return recommendedIds ? { ...explore, recommendedIds } : explore
 }
 
 /** Qualifications a learner can both train for and be assessed in at one place: the training site of that place. */
@@ -693,6 +718,27 @@ function WorkSection({
   const homeName = home ? (homeArea?.name ?? home.name) : null
   // No records where the learner is: "Demand not available", never a level (QA-2026-11-28 retest of QA-2026-11-23-W).
   const noData = Boolean(home && (home.level === 'none' || !home.posting_count))
+  // US-0026: real postings only. A qualification without reviewed postings has modelled demand, so the cities are then
+  // those of the job the learner searched, when postings carry exactly that title.
+  const citiesIn = (region: string, area: string) =>
+    data?.demand_is_sample ? (
+      <JobCities
+        title={explore.search?.query ?? ''}
+        place={{ region, province: null }}
+        area={area}
+        from={explore.reference}
+        className="mt-1.5 px-2.5"
+      />
+    ) : (
+      <QualificationCities
+        code={explore.demandCode}
+        region={region}
+        job={name}
+        area={area}
+        from={explore.reference}
+        className="mt-1.5 px-2.5"
+      />
+    )
 
   return (
     <section className="flex flex-col gap-2">
@@ -745,6 +791,7 @@ function WorkSection({
               </div>
             </div>
           )}
+          {home && homeName && !noData && citiesIn(home.region_code, homeName)}
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {places.map((area) => (
               <li key={area.region_code}>
@@ -754,6 +801,7 @@ function WorkSection({
                   jobs={jobsLine(area.titles, name)}
                   onArea={onArea}
                 />
+                {citiesIn(area.region_code, area.name)}
               </li>
             ))}
           </ul>

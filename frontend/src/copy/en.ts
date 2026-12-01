@@ -3458,6 +3458,17 @@ export const en = {
         levelWord: { high: 'high', moderate: 'some', low: 'low', none: 'no' },
         modelled: 'Modelled demand, not job posts.',
         open: (place: string) => `${place}: show on the map`,
+        // US-0026: the cities named in an area's postings.
+        cities: {
+          label: (job: string, area: string) => `Cities hiring for ${job} in ${area}`,
+          heading: (job: string) => `Cities hiring for ${job}`,
+          postings: (n: number) => (n === 1 ? '1 posting' : `${n} postings`),
+          pay: (pay: string) => `about ${pay} a month`,
+          km: (km: number) => `${km} km`,
+          more: (n: number) => `+${n} more`,
+          source: (date: string) => `Job postings on PhilJobNet, ${date}`,
+          sourceUndated: 'Job postings on PhilJobNet',
+        },
         // Signed in: one qualification per Skill Passport skill, beyond what was searched.
         also: {
           heading: 'Based on your skills, you can also try',

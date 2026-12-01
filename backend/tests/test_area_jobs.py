@@ -62,6 +62,23 @@ def test_region_city_and_pagination_do_not_change_coverage_totals(session):
     assert page.total == 2 and page.posting_count == 2 and len(page.items) == 1
 
 
+def test_a_regions_cities_come_most_postings_first_with_their_own_pay(session, client):
+    seed(session, "pasay", title="Cook", locality="PASAY CITY, NCR")
+    seed(session, "makati-one", extra={"salary_php": "20000"}, decision="approved")
+    seed(session, "makati-two", title="Cook", extra={"salary_php": "24,000"})
+    seed(session, "unnamed", locality="City not specified")
+    seed(session, "elsewhere", region="III", locality="ANGELES CITY, PAMPANGA")
+    body = client.get("/api/v1/labor-market/jobs", params={"region_code": "NCR"}).json()
+    assert body["cities"] == [
+        {"locality": "MAKATI CITY, NCR", "posting_count": 2, "salary_median": 22000},
+        {"locality": "PASAY CITY, NCR", "posting_count": 1, "salary_median": None},
+    ]
+    # Only reviewed links count for a qualification, and no area means no city list.
+    linked = area_jobs.discover(session, "NCR", qualification_code="SMAW-NC-II")
+    assert [(city.locality, city.posting_count) for city in linked.cities] == [("MAKATI CITY, NCR", 1)]
+    assert area_jobs.discover(session).cities == []
+
+
 def test_qualification_filters_require_approval_and_active_sources(session):
     seed(session, "approved", decision="approved")
     seed(session, "pending", decision="pending")
